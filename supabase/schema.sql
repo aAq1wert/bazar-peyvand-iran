@@ -189,12 +189,12 @@ for select to anon, authenticated using ((verified = true and active = true) or 
 
 drop policy if exists "supplier_insert_self" on public.suppliers;
 create policy "supplier_insert_self" on public.suppliers
-for insert to authenticated with check (owner_id = auth.uid());
+for insert to authenticated with check (owner_id = auth.uid() and verified = false and active = false);
 
 drop policy if exists "supplier_update_owner_or_admin" on public.suppliers;
 create policy "supplier_update_owner_or_admin" on public.suppliers
 for update to authenticated using (owner_id = auth.uid() or public.is_admin())
-with check (owner_id = auth.uid() or public.is_admin());
+with check ((owner_id = auth.uid() and verified = false and active = false) or public.is_admin());
 
 -- کالاها: کالای تأمین‌کننده تأییدشده عمومی است؛ مدیریت فقط برای صاحب کالا یا مدیر.
 drop policy if exists "products_public_available" on public.products;
