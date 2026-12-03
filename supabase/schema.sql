@@ -207,7 +207,7 @@ for select to anon, authenticated using (
     select 1 from public.suppliers s
     where s.id = supplier_id and s.active = true and s.verified = true
   )
-  or exists (select 1 from public.suppliers s where s.id = request_recipients.supplier_id and s.owner_id = auth.uid())
+  or exists (select 1 from public.suppliers s where s.id = products.supplier_id and s.owner_id = auth.uid())
   or public.is_admin()
 );
 
