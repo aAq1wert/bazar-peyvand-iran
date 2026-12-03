@@ -4,7 +4,7 @@
 body{margin:0;background:#f3f6f9;color:#183047;font:15px/1.9 Tahoma,Arial}.wrap{max-width:950px;margin:22px auto;padding:12px}.card{background:white;border:1px solid #e1e8ef;border-radius:14px;padding:18px;margin:14px 0}.head{background:#102a43;color:white}.head h2{color:#e4b64d;margin:0}input,select{width:100%;padding:11px;border:1px solid #ccd6df;border-radius:8px;box-sizing:border-box;font:inherit}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.btn{border:0;border-radius:8px;padding:11px 16px;background:#102a43;color:white;font:inherit;cursor:pointer}.gold{background:#e4b64d;color:#172b3a}.green{background:#167b59}.muted{color:#667788;font-size:13px}.status{background:#edf2f6;border-radius:8px;padding:10px;margin-top:10px;overflow-wrap:anywhere}.hidden{display:none}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:650px}td,th{text-align:right;padding:10px;border-bottom:1px solid #e4eaf0}th{background:#f6f8fa}.sum{font-weight:bold;color:#167b59}@media(max-width:600px){.wrap{margin:5px auto}.card{padding:12px}}
 </style></head><body><main class="wrap">
 <header class="card head"><h2>مدیریت کمیسیون بازار پیوند ایران</h2><div>تنظیم درصد دو طرف و ثبت معاملات قطعی</div></header>
-<section class="card" id="login"><h3>ورود مدیر</h3><form id="loginForm" class="grid"><div><label>ایمیل</label><input name="email" type="email" required></div><div><label>رمز عبور</label><input name="password" type="password" required></div><div style="align-self:end"><button class="btn gold" id="loginBtn" type="submit">ورود</button></div></form><div id="loginStatus" class="status">با حساب مدیر بازار پیوند وارد شو.</div></section>
+<section class="card" id="login"><h3>ورود مدیر</h3><form id="loginForm" class="grid"><div><label>ایمیل</label><input name="email" type="email" required></div><div><label>رمز عبور</label><input name="password" type="password" required></div><div style="align-self:end"><button class="btn gold" id="loginBtn" type="button">ورود</button></div></form><div id="loginStatus" class="status">با حساب مدیر بازار پیوند وارد شو.</div></section>
 <section id="app" class="hidden">
 <div class="card"><h3>درصد کمیسیون پیش‌فرض</h3><p class="muted">این درصدها برای معامله‌های جدید ذخیره می‌شوند؛ سوابق قبلی تغییر نمی‌کنند.</p><form id="settingsForm" class="grid"><div><label>کمیسیون خریدار (٪)</label><input name="buyer_rate" type="number" min="0" max="100" step=".01" required></div><div><label>کمیسیون تأمین‌کننده (٪)</label><input name="supplier_rate" type="number" min="0" max="100" step=".01" required></div><div style="align-self:end"><button class="btn gold">ذخیره درصدها</button></div></form></div>
 <div class="card"><h3>ثبت معامله انجام‌شده</h3><p class="muted">فقط پس از قطعی‌شدن معامله ثبت کن. مبلغ نهایی مبنای محاسبه کمیسیون هر دو طرف است.</p><form id="dealForm" class="grid"><div style="grid-column:1/-1"><label>پیشنهاد قیمت پذیرفته‌شده</label><select name="offer" required><option value="">در حال دریافت پیشنهادها...</option></select></div><div><label>مبلغ نهایی معامله (تومان)</label><input name="amount" type="number" min="1" step="1" required placeholder="مثلاً 100000000"></div><div style="align-self:end"><button class="btn green">ثبت معامله و محاسبه کمیسیون</button></div></form></div>
@@ -64,15 +64,16 @@ async function load(){
  $("deals").innerHTML=rows.length?'<table><thead><tr><th>کالا</th><th>تأمین‌کننده</th><th>مبلغ معامله</th><th>کمیسیون خریدار</th><th>کمیسیون تأمین‌کننده</th><th>جمع درآمد</th><th>وضعیت</th></tr></thead><tbody>'+rows.map(x=>{const a=Number(x.buyer_commission_amount),b=Number(x.supplier_commission_amount);return "<tr><td>"+esc(x.supply_requests?.item_name||"—")+"</td><td>"+esc(x.suppliers?.business_name||"—")+"</td><td>"+Number(x.agreed_amount).toLocaleString("fa-IR")+"</td><td>"+a.toLocaleString("fa-IR")+" ("+esc(x.buyer_commission_rate)+"٪)</td><td>"+b.toLocaleString("fa-IR")+" ("+esc(x.supplier_commission_rate)+"٪)</td><td class='sum'>"+(a+b).toLocaleString("fa-IR")+"</td><td>"+esc(x.status)+"</td></tr>"}).join("")+"</tbody></table>":'<p class="muted">هنوز معامله‌ای ثبت نشده است.</p>';
  status("اتصال برقرار شد. درصد خریدار "+currentRates.buyer_rate+"٪ و تأمین‌کننده "+currentRates.supplier_rate+"٪؛ معاملات ثبت‌شده: "+rows.length);
 }
-$("loginForm").addEventListener("submit",async e=>{
- e.preventDefault();
+$("loginBtn").addEventListener("click",async()=>{
  const btn=$("loginBtn");btn.disabled=true;btn.textContent="در حال اتصال...";
- $("loginStatus").textContent="درخواست دریافت شد؛ در حال آماده‌سازی اتصال امن...";
+ $("loginStatus").textContent="کلیک دریافت شد؛ در حال آماده‌سازی اتصال...";
  try{
-  await withTimeout(ready,18000,"اتصال به کتابخانه آماده نشد. صفحه را تازه‌سازی کن.");
-  const x=Object.fromEntries(new FormData(e.currentTarget));
+  await withTimeout(ready,18000,"اتصال آماده نشد؛ صفحه را تازه‌سازی کن.");
+  const email=$("loginForm").elements.email.value.trim();
+  const password=$("loginForm").elements.password.value;
+  if(!email||!password)throw new Error("ایمیل و رمز عبور را وارد کن.");
   $("loginStatus").textContent="در حال بررسی ایمیل و رمز...";
-  const {data,error}=await withTimeout(sb.auth.signInWithPassword({email:x.email.trim(),password:x.password}),20000,"سرور ورود پاسخ نداد؛ اینترنت یا فیلترشکن را بررسی کن.");
+  const {data,error}=await withTimeout(sb.auth.signInWithPassword({email,password}),20000,"سرور ورود پاسخ نداد؛ اتصال اینترنت را بررسی کن.");
   if(error)throw error;
   if(!data?.user)throw new Error("ورود تأیید نشد؛ دوباره تلاش کن.");
   $("loginStatus").textContent="ورود انجام شد؛ در حال بررسی دسترسی مدیر...";
