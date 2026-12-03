@@ -11,11 +11,20 @@ body{margin:0;background:#f3f6f9;color:#183047;font:15px/1.9 Tahoma,Arial}.wrap{
 <div class="card"><h3>سوابق معاملات و درآمد کمیسیون</h3><div id="deals" class="tablewrap"></div></div>
 <div class="card"><button class="btn" id="logout" type="button">خروج از حساب</button><a href="admin.html">بازگشت به پنل مدیریت</a></div>
 </section><div id="globalStatus" class="status">برای شروع وارد حساب مدیر شو.</div></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
-const URL="https://afiprpvrwenrlrpqfzyi.supabase.co",KEY="sb_publishable_rCLjl38vB0a4W1su1Gk8SQ_v38N77Ou";
+<script>
 const $=id=>document.getElementById(id);
-if(!window.supabase?.createClient){$("loginStatus").textContent="کتابخانه ورود بارگذاری نشده است. اینترنت گوشی را بررسی کن و صفحه را دوباره باز کن.";throw new Error("Supabase library not loaded");}
-const sb=window.supabase.createClient(URL,KEY);
+function loadScript(src){return new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=src;s.onload=resolve;s.onerror=()=>reject(new Error("بارگذاری کتابخانه ناموفق بود: "+src));document.head.appendChild(s);});}
+async function ensureSupabase(){
+ if(window.supabase?.createClient)return;
+ try{await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2");}catch(e1){
+  try{await loadScript("https://unpkg.com/@supabase/supabase-js@2");}catch(e2){throw new Error("کتابخانه اتصال بارگذاری نشد. اینترنت یا فیلترشکن را بررسی کن و دوباره صفحه را باز کن.");}
+ }
+ if(!window.supabase?.createClient)throw new Error("کتابخانه اتصال آماده نشد.");
+}
+async function init(){
+ await ensureSupabase();
+ const URL="https://afiprpvrwenrlrpqfzyi.supabase.co",KEY="sb_publishable_rCLjl38vB0a4W1su1Gk8SQ_v38N77Ou";
+ const sb=window.supabase.createClient(URL,KEY);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let currentRates={buyer_rate:1,supplier_rate:2};
 function status(s){$("globalStatus").textContent=s}
@@ -42,4 +51,6 @@ $("settingsForm").onsubmit=async e=>{e.preventDefault();const x=Object.fromEntri
 $("dealForm").onsubmit=async e=>{e.preventDefault();const x=Object.fromEntries(new FormData(e.target)),parts=x.offer.split("|"),amount=Number(x.amount);if(parts.length!==2||!Number.isFinite(amount)||amount<=0){status("پیشنهاد و مبلغ معامله را درست وارد کن.");return}const {error}=await sb.from("deals").insert({request_id:parts[0],supplier_id:parts[1],agreed_amount:amount,commission_rate:0,buyer_commission_rate:currentRates.buyer_rate,supplier_commission_rate:currentRates.supplier_rate,status:"completed"});if(error){status("ثبت معامله انجام نشد: "+error.message);return}e.target.reset();status("معامله ثبت شد و کمیسیون هر دو طرف محاسبه شد.");await load()};
 $("logout").onclick=async()=>{await sb.auth.signOut();location.reload()};
 boot().catch(e=>status("خطا: "+e.message));
+}
+init().catch(e=>{ $("loginStatus").textContent=e.message; $("globalStatus").textContent=e.message; });
 </script></body></html>
