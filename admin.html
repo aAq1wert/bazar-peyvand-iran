@@ -38,15 +38,15 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL="https://afiprpvrwenrlrpqfzyi.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY="sb_publishable_rCLjl38vB0a4W1su1Gk8SQ_v38N77Ou";
-const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+let sb=null;
+function initClient(){const cfg=JSON.parse(localStorage.getItem("bp_admin_supabase")||"null");if(!cfg?.url||!cfg?.key){show("configCard");return false}sb=window.supabase.createClient(cfg.url,cfg.key);return true;}
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let activeTab="suppliers";
 function show(el){["configCard","loginCard","setupCard","dashboard"].forEach(id=>$(id).classList.add("hidden"));$(el).classList.remove("hidden")}
 function msg(id,s){$(id).textContent=s}
 async function checkSession(){
+ if(!sb){show("configCard");return}
  const {data:{session}}=await sb.auth.getSession();
  if(!session){show("loginCard");return}
  const {data:profile,error}=await sb.from("profiles").select("full_name,role").eq("id",session.user.id).maybeSingle();
@@ -58,7 +58,8 @@ async function checkSession(){
  }
  show("dashboard");$("welcome").textContent="خوش آمدی"+(profile.full_name?"، "+profile.full_name:"");await loadTab(activeTab);
 }
-$("configForm").addEventListener("submit",e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));if(!f.url.startsWith("https://")||!f.url.includes(".supabase.co")){alert("آدرس Project URL معتبر Supabase را وارد کن.");return}localStorage.setItem("bp_admin_supabase",JSON.stringify({url:f.url.replace(/\\/$/,""),key:f.key.trim()}));location.reload()});\n$("loginForm").addEventListener("submit",async e=>{
+$("configForm").addEventListener("submit",e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));if(!f.url.startsWith("https://")||!f.url.includes(".supabase.co")){alert("آدرس Project URL معتبر Supabase را وارد کن.");return}localStorage.setItem("bp_admin_supabase",JSON.stringify({url:f.url.replace(/\\/$/,""),key:f.key.trim()}));location.reload()});
+$("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();const f=Object.fromEntries(new FormData(e.target));msg("loginStatus","در حال ورود...");
  const {error}=await sb.auth.signInWithPassword({email:f.email,password:f.password});
  if(error){msg("loginStatus","ورود ناموفق بود: "+error.message);return}await checkSession();
@@ -95,6 +96,6 @@ async function supplierUpdate(id,approve){
  if(approve){await sb.from("products").update({available:true}).eq("supplier_id",id)}
  msg("panelStatus",approve?"تأمین‌کننده تأیید و فعال شد.":"تأمین‌کننده غیرفعال شد.");await loadTab("suppliers");
 }
-checkSession();
+if(initClient())checkSession();
 </script>
 </body></html>
