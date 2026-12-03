@@ -90,7 +90,7 @@ $("dealForm").addEventListener("submit",async e=>{
  e.preventDefault();const x=Object.fromEntries(new FormData(e.currentTarget)),parts=x.offer.split("|"),amount=Number(x.amount);
  if(parts.length!==2||!Number.isFinite(amount)||amount<=0){status("پیشنهاد و مبلغ معامله را درست وارد کن.");return}
  const {error}=await sb.from("deals").insert({request_id:parts[0],supplier_id:parts[1],agreed_amount:amount,commission_rate:0,buyer_commission_rate:currentRates.buyer_rate,supplier_commission_rate:currentRates.supplier_rate,status:"completed"});
- if(error){status("ثبت معامله انجام نشد: "+error.message);return}e.currentTarget.reset();status("معامله ثبت شد و کمیسیون هر دو طرف محاسبه شد.");await load();
+ if(error){status("ثبت معامله انجام نشد: "+error.message);return}$("dealForm").reset();status("معامله ثبت شد و کمیسیون هر دو طرف محاسبه شد.");await load();
 });
 $("logout").addEventListener("click",async()=>{if(sb)await sb.auth.signOut();location.reload()});
 const ready=(async()=>{
