@@ -34,7 +34,7 @@
 </section>
 <section class="hidden" id="dashboard">
 <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><strong id="welcome"></strong><div class="muted">دسترسی مدیر تأیید شد.</div></div><button class="btn light" id="logout" type="button">خروج</button></div>
-<div class="tabs"><button class="btn active" data-tab="suppliers">تأمین‌کنندگان</button><button class="btn light" data-tab="products">کالاها</button><button class="btn light" data-tab="requests">درخواست‌های خرید</button><button class="btn light" data-tab="offers">پیشنهادهای قیمت</button><a class="btn light" href="commission-v2.html" style="text-decoration:none">مدیریت کمیسیون</a></div>
+<div class="tabs"><button class="btn active" data-tab="suppliers">تأمین‌کنندگان</button><button class="btn light" data-tab="products">کالاها</button><button class="btn light" data-tab="requests">درخواست‌های خرید</button><button class="btn light" data-tab="offers">پیشنهادهای قیمت</button><button class="btn light" data-tab="commission">مدیریت و محاسبه کمیسیون</button></div>
 <div id="panelStatus" class="status">در حال دریافت اطلاعات...</div>
 <div id="panelContent" class="tablewrap"></div>
 </div>
@@ -91,12 +91,49 @@ async function loadTab(tab){
   if(error){msg("panelStatus","خطا: "+error.message);return}
   msg("panelStatus",(data||[]).length+" درخواست خرید");
   $("panelContent").innerHTML=data?.length?'<table><thead><tr><th>کالا</th><th>دسته</th><th>مقدار</th><th>شهر</th><th>وضعیت</th></tr></thead><tbody>'+data.map(r=>'<tr><td>'+esc(r.item_name)+'</td><td>'+esc(r.category)+'</td><td>'+esc(r.quantity||"—")+'</td><td>'+esc(r.city)+'</td><td>'+esc(r.status)+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">درخواستی ثبت نشده است.</div>';
+ }else if(tab==="commission"){
+  await loadCommission();
  }else{
   const {data,error}=await sb.from("supplier_offers").select("id,request_id,supplier_id,price,quantity,minimum_order,delivery_terms,created_at,suppliers(business_name),supply_requests(item_name,city)").order("created_at",{ascending:false});
   if(error){msg("panelStatus","خطا: "+error.message);return}
   msg("panelStatus",(data||[]).length+" پیشنهاد قیمت ثبت‌شده");
   $("panelContent").innerHTML=data?.length?'<table><thead><tr><th>کالای درخواستی</th><th>تأمین‌کننده</th><th>قیمت (تومان)</th><th>مقدار</th><th>شهر</th><th>شرایط ارسال</th></tr></thead><tbody>'+data.map(o=>'<tr><td>'+esc(o.supply_requests?.item_name||"—")+'</td><td>'+esc(o.suppliers?.business_name||"—")+'</td><td>'+Number(o.price).toLocaleString("fa-IR")+'</td><td>'+esc(o.quantity||"—")+'</td><td>'+esc(o.supply_requests?.city||"—")+'</td><td>'+esc(o.delivery_terms||"—")+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">هنوز پیشنهادی ثبت نشده است.</div>';
  }
+}
+
+async function loadCommission(){
+ const [s,d,o]=await Promise.all([
+  sb.from("commission_settings").select("buyer_rate,supplier_rate").eq("id",true).maybeSingle(),
+  sb.from("deals").select("id,request_id,supplier_id,agreed_amount,buyer_commission_rate,supplier_commission_rate,buyer_commission_amount,supplier_commission_amount,status,created_at,suppliers(business_name),supply_requests(item_name,city)").order("created_at",{ascending:false}),
+  sb.from("supplier_offers").select("id,request_id,supplier_id,price,suppliers(business_name),supply_requests(item_name,city)").order("created_at",{ascending:false})
+ ]);
+ const err=s.error||d.error||o.error;
+ if(err){msg("panelStatus","خطای دریافت اطلاعات کمیسیون: "+err.message+"؛ اجرای فایل supabase/commission.sql را بررسی کن.");return}
+ const rates=s.data||{buyer_rate:1,supplier_rate:2};
+ const done=new Set((d.data||[]).map(x=>x.request_id+"|"+x.supplier_id));
+ const available=(o.data||[]).filter(x=>!done.has(x.request_id+"|"+x.supplier_id));
+ const opts=available.map(x=>'<option value="'+esc(x.request_id)+'|'+esc(x.supplier_id)+'">'+esc(x.supply_requests?.item_name||"کالا")+' — '+esc(x.suppliers?.business_name||"تأمین‌کننده")+' — '+Number(x.price).toLocaleString("fa-IR")+' تومان</option>').join("");
+ const rows=d.data||[];
+ const history=rows.length?'<table><thead><tr><th>کالا</th><th>تأمین‌کننده</th><th>مبلغ معامله</th><th>کمیسیون خریدار</th><th>کمیسیون تأمین‌کننده</th><th>جمع درآمد</th><th>وضعیت</th></tr></thead><tbody>'+rows.map(x=>{const a=Number(x.buyer_commission_amount),b=Number(x.supplier_commission_amount);return '<tr><td>'+esc(x.supply_requests?.item_name||"—")+'</td><td>'+esc(x.suppliers?.business_name||"—")+'</td><td>'+Number(x.agreed_amount).toLocaleString("fa-IR")+'</td><td>'+a.toLocaleString("fa-IR")+' ('+esc(x.buyer_commission_rate)+'٪)</td><td>'+b.toLocaleString("fa-IR")+' ('+esc(x.supplier_commission_rate)+'٪)</td><td><strong>'+ (a+b).toLocaleString("fa-IR")+'</strong></td><td>'+esc(x.status)+'</td></tr>'}).join("")+'</tbody></table>':'<div class="empty">هنوز معامله‌ای ثبت نشده است.</div>';
+ $("panelContent").innerHTML=
+ '<div class="card"><h3>درصد کمیسیون پیش‌فرض</h3><p class="muted">درصدها برای معامله‌های جدید ذخیره می‌شوند؛ سوابق قبلی تغییر نمی‌کنند.</p><form id="commissionSettingsForm" class="grid"><div class="field"><label>کمیسیون خریدار (٪)</label><input name="buyer_rate" type="number" min="0" max="100" step=".01" required value="'+rates.buyer_rate+'"></div><div class="field"><label>کمیسیون تأمین‌کننده (٪)</label><input name="supplier_rate" type="number" min="0" max="100" step=".01" required value="'+rates.supplier_rate+'"></div><div style="display:flex;align-items:end"><button class="btn gold" type="submit">ذخیره درصدها</button></div></form></div>'+
+ '<div class="card"><h3>ثبت معامله قطعی و محاسبه کمیسیون</h3><p class="muted">پیشنهاد پذیرفته‌شده را انتخاب و مبلغ نهایی معامله را به تومان وارد کن.</p><form id="commissionDealForm" class="grid"><div class="field" style="grid-column:1/-1"><label>پیشنهاد قیمت پذیرفته‌شده</label><select name="offer" required><option value="">یک پیشنهاد را انتخاب کن</option>'+opts+'</select></div><div class="field"><label>مبلغ نهایی معامله (تومان)</label><input name="amount" type="number" min="1" step="1" required placeholder="مثلاً 100000000"></div><div style="display:flex;align-items:end"><button class="btn green" type="submit">ثبت معامله و محاسبه</button></div></form></div>'+
+ '<div class="card"><h3>سوابق معاملات و درآمد کمیسیون</h3><div class="tablewrap">'+history+'</div></div>';
+ msg("panelStatus","درصد خریدار "+rates.buyer_rate+"٪ | درصد تأمین‌کننده "+rates.supplier_rate+"٪ | تعداد معاملات ثبت‌شده: "+rows.length);
+ $("commissionSettingsForm").addEventListener("submit",async e=>{
+  e.preventDefault();const x=Object.fromEntries(new FormData(e.currentTarget)),buyer_rate=Number(x.buyer_rate),supplier_rate=Number(x.supplier_rate);
+  if([buyer_rate,supplier_rate].some(n=>!Number.isFinite(n)||n<0||n>100)){msg("panelStatus","هر درصد باید بین صفر تا ۱۰۰ باشد.");return}
+  const {error}=await sb.from("commission_settings").upsert({id:true,buyer_rate,supplier_rate},{onConflict:"id"});
+  if(error){msg("panelStatus","ذخیره درصدها ناموفق بود: "+error.message);return}
+  msg("panelStatus","درصدهای کمیسیون ذخیره شد.");await loadCommission();
+ });
+ $("commissionDealForm").addEventListener("submit",async e=>{
+  e.preventDefault();const x=Object.fromEntries(new FormData(e.currentTarget)),parts=x.offer.split("|"),amount=Number(x.amount);
+  if(parts.length!==2||!Number.isFinite(amount)||amount<=0){msg("panelStatus","پیشنهاد و مبلغ معامله را درست وارد کن.");return}
+  const {error}=await sb.from("deals").insert({request_id:parts[0],supplier_id:parts[1],agreed_amount:amount,commission_rate:0,buyer_commission_rate:Number(rates.buyer_rate),supplier_commission_rate:Number(rates.supplier_rate),status:"completed"});
+  if(error){msg("panelStatus","ثبت معامله انجام نشد: "+error.message);return}
+  msg("panelStatus","معامله ثبت شد و کمیسیون هر دو طرف محاسبه شد.");await loadCommission();
+ });
 }
 async function supplierUpdate(id,approve){
  const changes=approve?{verified:true,active:true}:{verified:false,active:false};
