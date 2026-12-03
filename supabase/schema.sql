@@ -295,3 +295,77 @@ create policy "deals_admin_manage" on public.deals
 for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
 -- دسترسی عمومی به داده‌های حساس یا نوشتن بدون ورود فعال نیست.
+
+
+-- توابع کمکی SECURITY DEFINER برای جلوگیری از چرخه بازگشتی بین سیاست‌های RLS
+create or replace function public.is_supplier_owner(_supplier_id uuid)
+returns boolean language sql stable security definer set search_path = public
+as $$
+  select exists (
+    select 1 from public.suppliers s
+    where s.id = _supplier_id and s.owner_id = auth.uid()
+  );
+$$;
+
+create or replace function public.is_request_buyer(_request_id uuid)
+returns boolean language sql stable security definer set search_path = public
+as $$
+  select exists (
+    select 1 from public.supply_requests r
+    where r.id = _request_id and r.buyer_id = auth.uid()
+  );
+$$;
+
+create or replace function public.is_assigned_supplier(_request_id uuid)
+returns boolean language sql stable security definer set search_path = public
+as $$
+  select exists (
+    select 1
+    from public.request_recipients rr
+    join public.suppliers s on s.id = rr.supplier_id
+    where rr.request_id = _request_id and s.owner_id = auth.uid()
+  );
+$$;
+
+-- جایگزینی سیاست‌های وابسته به یکدیگر با توابع امن بالا
+drop policy if exists "requests_read_buyer_supplier_admin" on public.supply_requests;
+create policy "requests_read_buyer_supplier_admin" on public.supply_requests
+for select to authenticated using (
+  buyer_id = auth.uid() or public.is_assigned_supplier(id) or public.is_admin()
+);
+
+drop policy if exists "recipients_read_parties" on public.request_recipients;
+create policy "recipients_read_parties" on public.request_recipients
+for select to authenticated using (
+  public.is_supplier_owner(supplier_id)
+  or public.is_request_buyer(request_id)
+  or public.is_admin()
+);
+
+drop policy if exists "offers_read_parties" on public.supplier_offers;
+create policy "offers_read_parties" on public.supplier_offers
+for select to authenticated using (
+  public.is_request_buyer(request_id)
+  or public.is_supplier_owner(supplier_id)
+  or public.is_admin()
+);
+
+drop policy if exists "offers_insert_assigned_supplier" on public.supplier_offers;
+create policy "offers_insert_assigned_supplier" on public.supplier_offers
+for insert to authenticated with check (
+  exists (
+    select 1 from public.request_recipients rr
+    where rr.request_id = request_id
+      and rr.supplier_id = supplier_id
+      and rr.status in ('pending','viewed')
+  )
+  and public.is_supplier_owner(supplier_id)
+);
+
+drop policy if exists "deals_read_parties_admin" on public.deals;
+create policy "deals_read_parties_admin" on public.deals
+for select to authenticated using (
+  public.is_request_buyer(request_id)
+  or public.is_supplier_owner(supplier_id)
+  or public.is_admin()
+);
