@@ -16,7 +16,7 @@
 <div class="top"><div class="wrap"><span>بازار پیوند ایران | ارتباط مستقیم خریدار و تأمین‌کننده</span><span>نسخه آزمایشی اولیه</span></div></div>
 <header class="nav"><div class="wrap navin">
 <a class="brand" href="#"><span class="logo">پ</span><span>بازار پیوند ایران</span></a>
-<nav class="links"><a href="#categories">دسته‌بندی کالا</a><a href="#products">کالاها</a><a href="#how">راهنمای خرید</a><a href="#request">درخواست تأمین</a></nav>
+<nav class="links"><a href="#categories">دسته‌بندی کالا</a><a href="#products">کالاها</a><a href="#how">راهنمای خرید</a><a href="#request">درخواست تأمین</a><a href="buyer.html">پیگیری درخواست‌ها</a><a href="supplier.html">پنل تأمین‌کننده</a></nav>
 <div class="actions"><a class="btn outline" href="#supplier">ثبت کالا</a><a class="btn primary" href="#request">درخواست کالا</a></div>
 </div></header>
 <main>
@@ -55,13 +55,13 @@
 <div class="field"><label>مقدار یا تعداد تقریبی</label><input name="quantity" placeholder="مثلاً ۵۰ کارتن"></div>
 <div class="field"><label>شهر محل تحویل</label><input name="city" required placeholder="مثلاً یزد"></div>
 <div class="field full"><label>توضیحات تکمیلی</label><textarea name="details" placeholder="برند، کیفیت، بودجه یا شرایط مدنظر..."></textarea></div>
-</div><div class="notice">برای ثبت درخواست واقعی باید ابتدا وارد حساب کاربری شوی. درخواست پس از ثبت در پایگاه‌داده ذخیره و حداکثر به ۵ تأمین‌کننده فعال و تأییدشده مرتبط تخصیص داده می‌شود؛ اگر تأمین‌کننده واجد شرایطی نباشد، گیرنده‌ای ثبت نمی‌شود.</div><button class="btn dark" type="submit">ثبت درخواست تأمین</button></form></div></section>
+</div><div class="notice">برای ثبت درخواست واقعی وارد حساب شو. درخواست به حداکثر ۵ تأمین‌کننده فعال و تأییدشده متناسب با دسته کالا و شهر ارسال می‌شود. اگر هنوز تأمین‌کننده مناسبی نباشد، درخواست در صف انتظار می‌ماند. پیگیری پاسخ‌ها از صفحه پیگیری درخواست‌ها انجام می‌شود.</div><button class="btn dark" type="submit">ثبت درخواست تأمین</button></form></div></section>
 <section class="section" id="supplier"><div class="wrap"><div class="sectionHead"><div><h2>ثبت کالای فروشنده</h2><p>برای آزمایش ظاهر و جریان ثبت کالا</p></div></div><form class="formArea" id="supplierForm"><div class="formGrid">
 <div class="field"><label>نام فروشنده یا مجموعه *</label><input name="seller" required></div><div class="field"><label>شماره تماس *</label><input name="phone" required inputmode="tel"></div>
 <div class="field"><label>نام کالا *</label><input name="item" required></div><div class="field"><label>دسته‌بندی</label><select name="category"><option>مواد غذایی</option><option>نوشیدنی</option><option>لبنیات</option><option>شوینده و بهداشتی</option><option>تجهیزات و سایر</option></select></div>
 <div class="field"><label>قیمت (تومان)</label><input name="price" inputmode="numeric" placeholder="مثلاً 250000"></div><div class="field"><label>نوع فروش</label><select name="type"><option>عمده</option><option>خرده</option><option>عمده و خرده</option></select></div>
 <div class="field"><label>حداقل سفارش</label><input name="minimum" placeholder="مثلاً ۱۰ کارتن"></div><div class="field"><label>شهر</label><input name="city" placeholder="مثلاً یزد"></div>
-</div><div class="notice">برای ثبت کالا باید وارد حساب شوی. حساب تأمین‌کننده پس از بررسی مدیر فعال می‌شود و تا پیش از تأیید، کالا در فهرست عمومی نمایش داده نمی‌شود.</div><button class="btn dark" type="submit">ثبت کالا برای بررسی</button></form></div></section>
+</div><div class="notice">برای ثبت کالا باید وارد حساب شوی. پس از ثبت اطلاعات، مدیر حساب تأمین‌کننده را بررسی می‌کند. بعد از تأیید، کالا در بازار نمایش داده می‌شود و درخواست‌های مرتبط در پنل تأمین‌کننده قابل پاسخ‌گویی است.</div><button class="btn dark" type="submit">ثبت کالا برای بررسی</button></form></div></section>
 </main>
 <footer class="footer"><div class="wrap footerin"><div><strong>بازار پیوند ایران</strong><br><small>بازار هوشمند خرید، فروش و تأمین کالا</small></div><div><small>نسخه اولیه در حال توسعه است. پیش از انجام معامله، هویت فروشنده و شرایط خرید را مستقل بررسی کنید.</small></div><small>© بازار پیوند ایران</small></div></footer>
 <div class="toast" id="toast" role="status"></div>
@@ -71,15 +71,28 @@ const SUPABASE_URL="https://afiprpvrwenrlrpqfzyi.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_rCLjl38vB0a4W1su1Gk8SQ_v38N77Ou";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const samples=[
-{name:"روغن مایع خوراکی",cat:"مواد غذایی",type:"عمده",city:"یزد",price:"استعلام قیمت",emoji:"🫙",unit:"کارتنی"},
-{name:"نوشیدنی و آبمیوه",cat:"نوشیدنی",type:"عمده",city:"یزد",price:"استعلام قیمت",emoji:"🧃",unit:"کارتنی"},
-{name:"محصولات لبنی",cat:"لبنیات",type:"عمده",city:"یزد",price:"استعلام قیمت",emoji:"🥛",unit:"جعبه‌ای"},
-{name:"مایع ظرفشویی",cat:"شوینده و بهداشتی",type:"عمده",city:"یزد",price:"استعلام قیمت",emoji:"🧴",unit:"کارتنی"},
-{name:"دستمال کاغذی",cat:"شوینده و بهداشتی",type:"عمده",city:"یزد",price:"استعلام قیمت",emoji:"🧻",unit:"بسته‌ای"},
-{name:"لوازم و تجهیزات فروشگاهی",cat:"تجهیزات و سایر",type:"خرده",city:"سراسر ایران",price:"استعلام قیمت",emoji:"📦",unit:"عددی"}
+{demo:true,name:"روغن مایع خوراکی",cat:"مواد غذایی",type:"عمده",city:"یزد",price:"استعلام قیمت",emoji:"🫙",unit:"کارتنی"},
+{demo:true,name:"نوشیدنی و آبمیوه",cat:"نوشیدنی",type:"عمده",city:"یزد",price:"استعلام قیمت",emoji:"🧃",unit:"کارتنی"},
+{demo:true,name:"محصولات لبنی",cat:"لبنیات",type:"عمده",city:"یزد",price:"استعلام قیمت",emoji:"🥛",unit:"جعبه‌ای"},
+{demo:true,name:"مایع ظرفشویی",cat:"شوینده و بهداشتی",type:"عمده",city:"یزد",price:"استعلام قیمت",emoji:"🧴",unit:"کارتنی"},
+{demo:true,name:"دستمال کاغذی",cat:"شوینده و بهداشتی",type:"عمده",city:"یزد",price:"استعلام قیمت",emoji:"🧻",unit:"بسته‌ای"},
+{demo:true,name:"لوازم و تجهیزات فروشگاهی",cat:"تجهیزات و سایر",type:"خرده",city:"سراسر ایران",price:"استعلام قیمت",emoji:"📦",unit:"عددی"}
 ];
 let selectedCat="همه",selectedType="همه",query="";
-function render(){const extra=JSON.parse(localStorage.getItem("bp_products")||"[]");const all=[...samples,...extra];const list=all.filter(p=>(selectedCat==="همه"||p.cat===selectedCat)&&(selectedType==="همه"||p.type===selectedType||p.type==="عمده و خرده")&&((p.name||"").includes(query)||(p.cat||"").includes(query)));const grid=document.getElementById("productGrid");if(!list.length){grid.innerHTML='<div class="empty">کالایی با این مشخصات پیدا نشد. می‌توانی درخواست تأمین ثبت کنی.</div>';return}grid.innerHTML=list.map(p=>'<article class="product"><div class="pvisual">'+(p.emoji||"📦")+'</div><div class="pbody"><div class="ptop"><span class="tag">نمونه نمایشی</span><span class="meta">'+p.type+'</span></div><h3>'+esc(p.name)+'</h3><div class="meta"><span>📍 '+esc(p.city||"")+'</span><span>📦 '+esc(p.unit||p.minimum||"")+'</span></div><div class="price">'+esc(p.price||"استعلام قیمت")+' <small>تومان</small></div><button class="btn outline" onclick="goRequest('+JSON.stringify(p.name)+')">درخواست قیمت این کالا</button></div></article>').join("")}
+let liveProducts=[];
+function render(){
+ const all=[...liveProducts,...samples];
+ const list=all.filter(p=>(selectedCat==="همه"||p.cat===selectedCat)&&(selectedType==="همه"||p.type===selectedType||p.type==="عمده و خرده")&&((p.name||"").includes(query)||(p.cat||"").includes(query)));
+ const grid=document.getElementById("productGrid");
+ if(!list.length){grid.innerHTML='<div class="empty">کالایی با این مشخصات پیدا نشد. می‌توانی درخواست تأمین ثبت کنی.</div>';return}
+ grid.innerHTML=list.map(p=>'<article class="product"><div class="pvisual">'+(p.emoji||"📦")+'</div><div class="pbody"><div class="ptop"><span class="tag">'+(p.demo?"نمونه نمایشی":"تأمین‌کننده تأییدشده")+'</span><span class="meta">'+p.type+'</span></div><h3>'+esc(p.name)+'</h3><div class="meta"><span>📍 '+esc(p.city||"")+'</span><span>📦 '+esc(p.unit||p.minimum||"")+'</span></div><div class="price">'+esc(p.price||"استعلام قیمت")+' <small>تومان</small></div><button class="btn outline" onclick="goRequest('+JSON.stringify(p.name)+')">درخواست قیمت این کالا</button></div></article>').join("");
+}
+async function loadPublicProducts(){
+ const {data,error}=await sb.from("products").select("name,category,unit,price,minimum_order,city,suppliers(business_name)").eq("available",true).order("created_at",{ascending:false});
+ if(error){console.warn("public products",error.message);return}
+ liveProducts=(data||[]).map(p=>({name:p.name,cat:p.category,type:"عمده",city:p.city||"—",price:p.price?Number(p.price).toLocaleString("fa-IR"):"استعلام قیمت",unit:p.unit||p.minimum_order||"",emoji:"📦",demo:false}));
+ render();
+}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function filterCategory(cat){selectedCat=cat;document.querySelectorAll(".cat").forEach(x=>x.classList.toggle("active",x.dataset.cat===cat));render();document.getElementById("products").scrollIntoView({behavior:"smooth"})}
 function filterType(type,btn){selectedType=type;document.querySelectorAll(".chip").forEach(x=>x.classList.remove("active"));btn.classList.add("active");render()}
@@ -95,8 +108,8 @@ authForm.addEventListener("submit",async e=>{e.preventDefault();const f=Object.f
 document.getElementById("signupBtn").addEventListener("click",async()=>{const f=Object.fromEntries(new FormData(authForm));if(!f.email||!f.password){authStatus.textContent="ایمیل و رمز عبور را وارد کن.";return}const {data,error}=await sb.auth.signUp({email:f.email,password:f.password,options:{data:{full_name:f.full_name||""}}});if(error){authStatus.textContent="ثبت‌نام انجام نشد: "+error.message;return}authStatus.textContent=data.session?"حساب ساخته شد و وارد شدی.":"حساب ساخته شد؛ ایمیلت را برای تأیید بررسی کن.";await refreshAuth()});
 document.getElementById("logoutBtn").addEventListener("click",async()=>{const {error}=await sb.auth.signOut();authStatus.textContent=error?"خطا در خروج: "+error.message:"از حساب خارج شدی.";});
 sb.auth.onAuthStateChange(()=>refreshAuth());refreshAuth();
-document.getElementById("requestForm").addEventListener("submit",async e=>{e.preventDefault();const {data:{user}}=await sb.auth.getUser();if(!user){toast("ابتدا وارد حساب کاربری شو.");document.getElementById("account").scrollIntoView({behavior:"smooth"});return}const f=Object.fromEntries(new FormData(e.target));const {error}=await sb.from("supply_requests").insert({buyer_id:user.id,item_name:f.item,category:f.category,quantity:f.quantity||null,city:f.city,details:[f.name,f.phone,f.details].filter(Boolean).join(" | ")});if(error){toast("ثبت درخواست ناموفق بود: "+error.message);return}e.target.reset();toast("درخواست در پایگاه‌داده ثبت شد و برای تأمین‌کنندگان واجد شرایط ارسال شد.")});
+document.getElementById("requestForm").addEventListener("submit",async e=>{e.preventDefault();const {data:{user}}=await sb.auth.getUser();if(!user){toast("ابتدا وارد حساب کاربری شو.");document.getElementById("account").scrollIntoView({behavior:"smooth"});return}const f=Object.fromEntries(new FormData(e.target));const {data:request,error}=await sb.from("supply_requests").insert({buyer_id:user.id,item_name:f.item,category:f.category,quantity:f.quantity||null,city:f.city,details:["نام: "+f.name,"تماس: "+f.phone,f.details].filter(Boolean).join(" | ")}).select("id").single();if(error){toast("ثبت درخواست ناموفق بود: "+error.message);return}const {count,error:matchError}=await sb.from("request_recipients").select("id",{count:"exact",head:true}).eq("request_id",request.id);e.target.reset();if(matchError){toast("درخواست ثبت شد؛ وضعیت ارجاع را از صفحه پیگیری بررسی کن.");return}toast(count?"درخواست ثبت شد و به "+count+" تأمین‌کننده مرتبط ارجاع شد.":"درخواست ثبت شد؛ فعلاً تأمین‌کننده واجد شرایطی پیدا نشد و درخواست در صف انتظار است.")});
 document.getElementById("supplierForm").addEventListener("submit",async e=>{e.preventDefault();const {data:{user}}=await sb.auth.getUser();if(!user){toast("ابتدا وارد حساب کاربری شو.");document.getElementById("account").scrollIntoView({behavior:"smooth"});return}const f=Object.fromEntries(new FormData(e.target));const {data:supplier,error}=await sb.from("suppliers").insert({owner_id:user.id,business_name:f.seller,categories:[f.category],service_cities:[f.city||"یزد"],description:"تماس: "+f.phone}).select("id").single();if(error){toast("ثبت اطلاعات تأمین‌کننده ناموفق بود: "+error.message);return}const {error:productError}=await sb.from("products").insert({supplier_id:supplier.id,name:f.item,category:f.category,unit:f.minimum||f.type,price:f.price?Number(f.price):null,city:f.city||null});if(productError){toast("پروفایل تأمین‌کننده ثبت شد؛ ثبت کالا خطا داشت: "+productError.message);return}e.target.reset();toast("اطلاعات تأمین‌کننده برای بررسی مدیر ثبت شد.")});
-render();
+render();loadPublicProducts();
 </script>
 </body></html>
