@@ -100,6 +100,6 @@ async function supplierUpdate(id,approve){
  if(approve){await sb.from("products").update({available:true}).eq("supplier_id",id)}
  msg("panelStatus",approve?"تأمین‌کننده تأیید و فعال شد.":"تأمین‌کننده غیرفعال شد.");await loadTab("suppliers");
 }
-if(initClient())checkSession();
+if(initClient()){show("loginCard");checkSession().catch(err=>{show("loginCard");msg("loginStatus","خطا در بررسی وضعیت ورود: "+(err?.message||String(err))+" — اتصال اولیه برقرار شد؛ دوباره تلاش کن.");});}
 </script>
 </body></html>
