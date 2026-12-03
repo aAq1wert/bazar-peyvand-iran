@@ -34,7 +34,7 @@
 </section>
 <section class="hidden" id="dashboard">
 <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><strong id="welcome"></strong><div class="muted">دسترسی مدیر تأیید شد.</div></div><button class="btn light" id="logout" type="button">خروج</button></div>
-<div class="tabs"><button class="btn active" data-tab="suppliers">تأمین‌کنندگان</button><button class="btn light" data-tab="products">کالاها</button><button class="btn light" data-tab="requests">درخواست‌های خرید</button><button class="btn light" data-tab="offers">پیشنهادهای قیمت</button><button class="btn light" data-tab="commission">مدیریت و محاسبه کمیسیون</button></div>
+<div class="tabs"><button class="btn active" data-tab="suppliers">تأمین‌کنندگان</button><button class="btn light" data-tab="products">کالاها</button><button class="btn light" data-tab="requests">درخواست‌های خرید</button><button class="btn light" data-tab="offers">پیشنهادهای قیمت</button><button class="btn light" data-tab="commission">محاسبه کمیسیون (همین پنل)</button></div>
 <div id="panelStatus" class="status">در حال دریافت اطلاعات...</div>
 <div id="panelContent" class="tablewrap"></div>
 </div>
@@ -72,7 +72,7 @@ $("copySql").addEventListener("click",async()=>{try{await navigator.clipboard.wr
 $("logout").addEventListener("click",async()=>{await sb.auth.signOut();show("loginCard");msg("loginStatus","از حساب خارج شدی.")});
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{activeTab=b.dataset.tab;document.querySelectorAll("[data-tab]").forEach(x=>{x.className="btn "+(x===b?"active":"light")});loadTab(activeTab)}));
 async function loadTab(tab){
- msg("panelStatus","در حال دریافت اطلاعات...");$("panelContent").innerHTML="";
+ msg("panelStatus",tab==="commission"?"کمیسیون در همین پنل مدیر و با همان نشست ورود بارگذاری می‌شود؛ ورود مجدد لازم نیست.":"در حال دریافت اطلاعات...");$("panelContent").innerHTML="";
  if(tab==="suppliers"){
   const {data,error}=await sb.from("suppliers").select("id,business_name,categories,service_cities,verified,active,created_at,owner_id").order("created_at",{ascending:false});
   if(error){msg("panelStatus","خطا: "+error.message);return}
