@@ -40,25 +40,36 @@
 </div></section>
 <section class="section"><div class="wrap"><div class="cta"><div><h2>کالایی که می‌خواهی در بازار نیست؟</h2><p>درخواست تأمین ثبت کن تا فروشندگان بتوانند قیمت و شرایط خود را پیشنهاد دهند.</p></div><a class="btn primary" href="#request">ثبت درخواست تأمین کالا ←</a></div></div></section>
 <section class="section" id="how"><div class="wrap"><div class="sectionHead"><div><h2>روش کار بازار پیوند</h2><p>ساده، شفاف و مرحله‌به‌مرحله</p></div></div><div class="steps"><div class="step"><b>۱. درخواست یا جست‌وجو</b><span>کالا را جست‌وجو کن یا مشخصات کالای موردنیازت را بنویس.</span></div><div class="step"><b>۲. دریافت پیشنهاد</b><span>تأمین‌کنندگان قیمت، حداقل سفارش و شرایط ارسال را اعلام می‌کنند.</span></div><div class="step"><b>۳. بررسی و توافق</b><span>پیشنهادها را مقایسه کن و پس از بررسی اعتبار فروشنده، توافق کن.</span></div></div></div></section>
+
+<section class="section" id="account"><div class="wrap"><div class="sectionHead"><div><h2>ورود یا ساخت حساب کاربری</h2><p>برای ثبت درخواست واقعی یا ثبت‌نام به‌عنوان تأمین‌کننده وارد حساب خود شو.</p></div></div>
+<form class="formArea" id="authForm"><div class="formGrid">
+<div class="field"><label>ایمیل *</label><input name="email" type="email" required autocomplete="email" placeholder="name@example.com"></div>
+<div class="field"><label>رمز عبور *</label><input name="password" type="password" minlength="8" required autocomplete="current-password" placeholder="حداقل ۸ نویسه"></div>
+<div class="field"><label>نام و نام خانوادگی (برای ثبت‌نام)</label><input name="full_name" autocomplete="name"></div>
+</div><div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:14px"><button class="btn dark" type="submit" name="mode" value="login">ورود</button><button class="btn primary" type="button" id="signupBtn">ساخت حساب</button><button class="btn outline" type="button" id="logoutBtn">خروج از حساب</button></div><p id="authStatus" class="meta" style="margin-top:12px">برای ثبت درخواست و کالا ابتدا وارد حساب شو.</p></form></div></section>
 <section class="section" id="request"><div class="wrap"><div class="sectionHead"><div><h2>ثبت درخواست تأمین کالا</h2><p>مشخصات موردنیازت را وارد کن تا درخواستت ثبت شود.</p></div></div><form class="formArea" id="requestForm"><div class="formGrid">
 <div class="field"><label>نام و نام خانوادگی *</label><input name="name" required placeholder="نام شما"></div>
 <div class="field"><label>شماره تماس *</label><input name="phone" required inputmode="tel" placeholder="09xxxxxxxxx"></div>
 <div class="field"><label>نام کالای موردنیاز *</label><input name="item" required placeholder="مثلاً روغن خوراکی"></div>
 <div class="field"><label>دسته‌بندی</label><select name="category"><option>مواد غذایی</option><option>نوشیدنی</option><option>لبنیات</option><option>شوینده و بهداشتی</option><option>تجهیزات و سایر</option></select></div>
 <div class="field"><label>مقدار یا تعداد تقریبی</label><input name="quantity" placeholder="مثلاً ۵۰ کارتن"></div>
-<div class="field"><label>شهر محل تحویل</label><input name="city" placeholder="مثلاً یزد"></div>
+<div class="field"><label>شهر محل تحویل</label><input name="city" required placeholder="مثلاً یزد"></div>
 <div class="field full"><label>توضیحات تکمیلی</label><textarea name="details" placeholder="برند، کیفیت، بودجه یا شرایط مدنظر..."></textarea></div>
-</div><div class="notice">توجه: در این نسخه آزمایشی، فرم فقط در همین مرورگر ذخیره می‌شود و هنوز برای مدیر یا فروشندگان ارسال نمی‌شود. برای دریافت درخواست‌های واقعی باید پایگاه داده و پنل مدیریت متصل شود.</div><button class="btn dark" type="submit">ثبت درخواست آزمایشی</button></form></div></section>
+</div><div class="notice">برای ثبت درخواست واقعی باید ابتدا وارد حساب کاربری شوی. درخواست پس از ثبت در پایگاه‌داده ذخیره و حداکثر به ۵ تأمین‌کننده فعال و تأییدشده مرتبط تخصیص داده می‌شود؛ اگر تأمین‌کننده واجد شرایطی نباشد، گیرنده‌ای ثبت نمی‌شود.</div><button class="btn dark" type="submit">ثبت درخواست تأمین</button></form></div></section>
 <section class="section" id="supplier"><div class="wrap"><div class="sectionHead"><div><h2>ثبت کالای فروشنده</h2><p>برای آزمایش ظاهر و جریان ثبت کالا</p></div></div><form class="formArea" id="supplierForm"><div class="formGrid">
 <div class="field"><label>نام فروشنده یا مجموعه *</label><input name="seller" required></div><div class="field"><label>شماره تماس *</label><input name="phone" required inputmode="tel"></div>
 <div class="field"><label>نام کالا *</label><input name="item" required></div><div class="field"><label>دسته‌بندی</label><select name="category"><option>مواد غذایی</option><option>نوشیدنی</option><option>لبنیات</option><option>شوینده و بهداشتی</option><option>تجهیزات و سایر</option></select></div>
 <div class="field"><label>قیمت (تومان)</label><input name="price" inputmode="numeric" placeholder="مثلاً 250000"></div><div class="field"><label>نوع فروش</label><select name="type"><option>عمده</option><option>خرده</option><option>عمده و خرده</option></select></div>
 <div class="field"><label>حداقل سفارش</label><input name="minimum" placeholder="مثلاً ۱۰ کارتن"></div><div class="field"><label>شهر</label><input name="city" placeholder="مثلاً یزد"></div>
-</div><div class="notice">ثبت این فرم در حال حاضر فقط برای نمایش نمونه و ذخیره محلی است؛ کالا به بازار عمومی منتشر نمی‌شود.</div><button class="btn dark" type="submit">ثبت کالای آزمایشی</button></form></div></section>
+</div><div class="notice">برای ثبت کالا باید وارد حساب شوی. حساب تأمین‌کننده پس از بررسی مدیر فعال می‌شود و تا پیش از تأیید، کالا در فهرست عمومی نمایش داده نمی‌شود.</div><button class="btn dark" type="submit">ثبت کالا برای بررسی</button></form></div></section>
 </main>
 <footer class="footer"><div class="wrap footerin"><div><strong>بازار پیوند ایران</strong><br><small>بازار هوشمند خرید، فروش و تأمین کالا</small></div><div><small>نسخه اولیه در حال توسعه است. پیش از انجام معامله، هویت فروشنده و شرایط خرید را مستقل بررسی کنید.</small></div><small>© بازار پیوند ایران</small></div></footer>
 <div class="toast" id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL="https://afiprpvrwenrlrpqfzyi.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_rCLjl38vB0a4W1su1Gk8SQ_v38N77Ou";
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const samples=[
 {name:"روغن مایع خوراکی",cat:"مواد غذایی",type:"عمده",city:"یزد",price:"استعلام قیمت",emoji:"🫙",unit:"کارتنی"},
 {name:"نوشیدنی و آبمیوه",cat:"نوشیدنی",type:"عمده",city:"یزد",price:"استعلام قیمت",emoji:"🧃",unit:"کارتنی"},
@@ -76,8 +87,16 @@ function searchProducts(){query=document.getElementById("search").value.trim();r
 document.getElementById("search").addEventListener("keydown",e=>{if(e.key==="Enter")searchProducts()});
 function goRequest(item){document.querySelector('#requestForm [name="item"]').value=item;document.getElementById("request").scrollIntoView({behavior:"smooth"})}
 function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3200)}
-document.getElementById("requestForm").addEventListener("submit",e=>{e.preventDefault();const obj=Object.fromEntries(new FormData(e.target));const arr=JSON.parse(localStorage.getItem("bp_requests")||"[]");arr.push({...obj,createdAt:new Date().toISOString()});localStorage.setItem("bp_requests",JSON.stringify(arr));e.target.reset();toast("درخواست آزمایشی در همین دستگاه ذخیره شد.")});
-document.getElementById("supplierForm").addEventListener("submit",e=>{e.preventDefault();const obj=Object.fromEntries(new FormData(e.target));const arr=JSON.parse(localStorage.getItem("bp_products")||"[]");arr.push({...obj,name:obj.item,cat:obj.category,type:obj.type,city:obj.city,price:obj.price?Number(obj.price).toLocaleString("fa-IR"):"استعلام قیمت",emoji:"📦",unit:obj.minimum});localStorage.setItem("bp_products",JSON.stringify(arr));e.target.reset();render();toast("کالای آزمایشی فقط در همین مرورگر ذخیره شد.")});
+
+const authForm=document.getElementById("authForm");
+const authStatus=document.getElementById("authStatus");
+async function refreshAuth(){const {data:{session}}=await sb.auth.getSession();authStatus.textContent=session?"وارد شده‌ای: "+(session.user.email||"حساب کاربری"):"برای ثبت درخواست و کالا ابتدا وارد حساب شو."}
+authForm.addEventListener("submit",async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(authForm));const {error}=await sb.auth.signInWithPassword({email:f.email,password:f.password});if(error){authStatus.textContent="ورود انجام نشد: "+error.message;return}await refreshAuth();toast("ورود موفق بود.")});
+document.getElementById("signupBtn").addEventListener("click",async()=>{const f=Object.fromEntries(new FormData(authForm));if(!f.email||!f.password){authStatus.textContent="ایمیل و رمز عبور را وارد کن.";return}const {data,error}=await sb.auth.signUp({email:f.email,password:f.password,options:{data:{full_name:f.full_name||""}}});if(error){authStatus.textContent="ثبت‌نام انجام نشد: "+error.message;return}authStatus.textContent=data.session?"حساب ساخته شد و وارد شدی.":"حساب ساخته شد؛ ایمیلت را برای تأیید بررسی کن.";await refreshAuth()});
+document.getElementById("logoutBtn").addEventListener("click",async()=>{const {error}=await sb.auth.signOut();authStatus.textContent=error?"خطا در خروج: "+error.message:"از حساب خارج شدی.";});
+sb.auth.onAuthStateChange(()=>refreshAuth());refreshAuth();
+document.getElementById("requestForm").addEventListener("submit",async e=>{e.preventDefault();const {data:{user}}=await sb.auth.getUser();if(!user){toast("ابتدا وارد حساب کاربری شو.");document.getElementById("account").scrollIntoView({behavior:"smooth"});return}const f=Object.fromEntries(new FormData(e.target));const {error}=await sb.from("supply_requests").insert({buyer_id:user.id,item_name:f.item,category:f.category,quantity:f.quantity||null,city:f.city,details:[f.name,f.phone,f.details].filter(Boolean).join(" | ")});if(error){toast("ثبت درخواست ناموفق بود: "+error.message);return}e.target.reset();toast("درخواست در پایگاه‌داده ثبت شد و برای تأمین‌کنندگان واجد شرایط ارسال شد.")});
+document.getElementById("supplierForm").addEventListener("submit",async e=>{e.preventDefault();const {data:{user}}=await sb.auth.getUser();if(!user){toast("ابتدا وارد حساب کاربری شو.");document.getElementById("account").scrollIntoView({behavior:"smooth"});return}const f=Object.fromEntries(new FormData(e.target));const {data:supplier,error}=await sb.from("suppliers").insert({owner_id:user.id,business_name:f.seller,categories:[f.category],service_cities:[f.city||"یزد"],description:"تماس: "+f.phone}).select("id").single();if(error){toast("ثبت اطلاعات تأمین‌کننده ناموفق بود: "+error.message);return}const {error:productError}=await sb.from("products").insert({supplier_id:supplier.id,name:f.item,category:f.category,unit:f.minimum||f.type,price:f.price?Number(f.price):null,city:f.city||null});if(productError){toast("پروفایل تأمین‌کننده ثبت شد؛ ثبت کالا خطا داشت: "+productError.message);return}e.target.reset();toast("اطلاعات تأمین‌کننده برای بررسی مدیر ثبت شد.")});
 render();
 </script>
 </body></html>
