@@ -67,7 +67,7 @@ begin
     for req in
       select r.id, r.category, r.city
       from public.supply_requests r
-      where r.status = 'waiting_suppliers'
+      where r.status in ('waiting_suppliers','sent')
         and exists (
           select 1 from unnest(new.categories) c
           where lower(trim(c)) = lower(trim(r.category))
