@@ -11,7 +11,11 @@
 <body>
 <div class="wrap">
 <header class="head"><h1>پنل مدیریت بازار پیوند ایران</h1><p>بررسی تأمین‌کنندگان، کالاها و درخواست‌های خرید</p></header>
-<section class="card" id="configCard">\n<h2>اتصال به پایگاه‌داده بازار پیوند</h2>\n<p class="notice">آدرس و کلید پروژه مخصوص «بازار پیوند ایران» را وارد کن. از پروژه «رسا ملک» استفاده نکن تا اطلاعات دو کسب‌وکار جدا بماند. فقط کلید Publishable یا anon مجاز است؛ کلید service_role یا secret را وارد نکن.</p>\n<form id="configForm" class="grid"><div class="field"><label>Project URL</label><input name="url" type="url" required placeholder="https://xxxxx.supabase.co"></div><div class="field"><label>Publishable / anon key</label><input name="key" required placeholder="sb_publishable_..."></div><div style="display:flex;align-items:end"><button class="btn gold" type="submit">اتصال و ادامه</button></div></form><div class="muted">این مقادیر فقط در مرورگر همین دستگاه ذخیره می‌شوند.</div></section>\n<section class="card hidden" id="loginCard">
+<section class="card" id="configCard">
+<h2>اتصال به پایگاه‌داده بازار پیوند</h2>
+<p class="notice">آدرس و کلید پروژه مخصوص «بازار پیوند ایران» را وارد کن. از پروژه «رسا ملک» استفاده نکن تا اطلاعات دو کسب‌وکار جدا بماند. فقط کلید Publishable یا anon مجاز است؛ کلید service_role یا secret را وارد نکن.</p>
+<form id="configForm" class="grid"><div class="field"><label>Project URL</label><input name="url" type="url" required placeholder="https://xxxxx.supabase.co"></div><div class="field"><label>Publishable / anon key</label><input name="key" required placeholder="sb_publishable_..."></div><div style="display:flex;align-items:end"><button class="btn gold" type="submit">اتصال و ادامه</button></div></form><div class="muted">این مقادیر فقط در مرورگر همین دستگاه ذخیره می‌شوند.</div></section>
+<section class="card hidden" id="loginCard">
 <h2>ورود مدیر</h2><p class="muted">با همان حساب کاربری‌ای وارد شو که در سایت بازار پیوند ساخته‌ای و دسترسی مدیر برای آن فعال شده است.</p>
 <form id="loginForm" class="grid">
 <div class="field"><label>ایمیل</label><input name="email" type="email" required autocomplete="username"></div>
@@ -53,12 +57,14 @@ async function checkSession(){
  if(error){show("loginCard");msg("loginStatus","خطا در خواندن پروفایل: "+error.message+" — بررسی کن فایل schema.sql در همین پروژه اجرا شده باشد.");return}
  if(!profile||profile.role!=="admin"){
   show("setupCard");$("userId").textContent=session.user.id;
-  $("adminSql").textContent="update public.profiles\nset role = 'admin'\nwhere id = '"+session.user.id+"';";
+  $("adminSql").textContent="update public.profiles
+set role = 'admin'
+where id = '"+session.user.id+"';";
   return;
  }
  show("dashboard");$("welcome").textContent="خوش آمدی"+(profile.full_name?"، "+profile.full_name:"");await loadTab(activeTab);
 }
-$("configForm").addEventListener("submit",e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));if(!f.url.startsWith("https://")||!f.url.includes(".supabase.co")){alert("آدرس Project URL معتبر Supabase را وارد کن.");return}localStorage.setItem("bp_admin_supabase",JSON.stringify({url:f.url.replace(/\\/$/,""),key:f.key.trim()}));location.reload()});
+$("configForm").addEventListener("submit",e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));if(!f.url.startsWith("https://")||!f.url.includes(".supabase.co")){alert("آدرس Project URL معتبر Supabase را وارد کن.");return}localStorage.setItem("bp_admin_supabase",JSON.stringify({url:f.url.replace(/\/$/,""),key:f.key.trim()}));location.reload()});
 $("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();const f=Object.fromEntries(new FormData(e.target));msg("loginStatus","در حال ورود...");
  const {error}=await sb.auth.signInWithPassword({email:f.email,password:f.password});
