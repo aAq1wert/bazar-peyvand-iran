@@ -181,6 +181,9 @@ drop policy if exists "profile_update_own" on public.profiles;
 create policy "profile_update_own" on public.profiles
 for update to authenticated using (id = auth.uid() and role <> 'admin')
 with check (id = auth.uid() and role <> 'admin');
+-- کاربران عادی اجازه تغییر نقش یا شناسه پروفایل را ندارند.
+revoke update on public.profiles from authenticated;
+grant update (full_name, phone) on public.profiles to authenticated;
 
 -- تأمین‌کننده‌ها: فهرست تأییدشده‌ها عمومی؛ مدیریت رکورد فقط برای صاحب آن و مدیر.
 drop policy if exists "suppliers_public_verified" on public.suppliers;
