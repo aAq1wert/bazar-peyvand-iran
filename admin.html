@@ -14,7 +14,7 @@
 <section class="card" id="configCard">
 <h2>اتصال به پایگاه‌داده بازار پیوند</h2>
 <p class="notice">آدرس و کلید پروژه مخصوص «بازار پیوند ایران» را وارد کن. از پروژه «رسا ملک» استفاده نکن تا اطلاعات دو کسب‌وکار جدا بماند. فقط کلید Publishable یا anon مجاز است؛ کلید service_role یا secret را وارد نکن.</p>
-<form id="configForm" class="grid"><div class="field"><label>Project URL</label><input name="url" type="url" required placeholder="https://xxxxx.supabase.co"></div><div class="field"><label>Publishable / anon key</label><input name="key" required placeholder="sb_publishable_..."></div><div style="display:flex;align-items:end"><button class="btn gold" type="submit">اتصال و ادامه</button></div></form><div class="muted">این مقادیر فقط در مرورگر همین دستگاه ذخیره می‌شوند.</div></section>
+<form id="configForm" class="grid"><div class="field"><label>Project URL</label><input name="url" type="url" required placeholder="https://xxxxx.supabase.co"></div><div class="field"><label>Publishable / anon key</label><input name="key" required placeholder="sb_publishable_..."></div><div style="display:flex;align-items:end"><button class="btn gold" type="submit">اتصال و ادامه</button></div></form><div id="configStatus" class="status">آدرس و کلید را وارد کن و دکمه اتصال را بزن.</div><div class="muted">این مقادیر فقط در مرورگر همین دستگاه ذخیره می‌شوند.</div></section>
 <section class="card hidden" id="loginCard">
 <h2>ورود مدیر</h2><p class="muted">با همان حساب کاربری‌ای وارد شو که در سایت بازار پیوند ساخته‌ای و دسترسی مدیر برای آن فعال شده است.</p>
 <form id="loginForm" class="grid">
@@ -43,7 +43,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 let sb=null;
-function initClient(){const cfg=JSON.parse(localStorage.getItem("bp_admin_supabase")||"null");if(!cfg?.url||!cfg?.key){show("configCard");return false}sb=window.supabase.createClient(cfg.url,cfg.key);return true;}
+function initClient(){try{const cfg=JSON.parse(localStorage.getItem("bp_admin_supabase")||"null");if(!cfg?.url||!cfg?.key){show("configCard");return false}if(!window.supabase?.createClient){show("configCard");msg("configStatus","کتابخانه اتصال بارگذاری نشده است. اینترنت یا مسدود نبودن cdn.jsdelivr.net را بررسی کن و صفحه را دوباره باز کن.");return false}sb=window.supabase.createClient(cfg.url,cfg.key);return true}catch(err){show("configCard");msg("configStatus","خطا در راه‌اندازی اتصال: "+err.message);return false}}
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let activeTab="suppliers";
@@ -64,7 +64,7 @@ where id = '"+session.user.id+"';";
  }
  show("dashboard");$("welcome").textContent="خوش آمدی"+(profile.full_name?"، "+profile.full_name:"");await loadTab(activeTab);
 }
-$("configForm").addEventListener("submit",e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));if(!f.url.startsWith("https://")||!f.url.includes(".supabase.co")){alert("آدرس Project URL معتبر Supabase را وارد کن.");return}localStorage.setItem("bp_admin_supabase",JSON.stringify({url:f.url.replace(/\/$/,""),key:f.key.trim()}));location.reload()});
+$("configForm").addEventListener("submit",async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));const url=f.url.trim().replace(/\/$/,"");const key=f.key.trim();if(!url.startsWith("https://")||!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)){msg("configStatus","آدرس باید فقط به شکل https://نام-پروژه.supabase.co باشد؛ عبارت /rest/v1 را وارد نکن.");return}if(!key){msg("configStatus","کلید Publishable یا anon را وارد کن.");return}if(!window.supabase?.createClient){msg("configStatus","کتابخانه اتصال بارگذاری نشده است. اینترنت را بررسی و صفحه را دوباره باز کن.");return}try{sb=window.supabase.createClient(url,key);localStorage.setItem("bp_admin_supabase",JSON.stringify({url,key}));show("loginCard");msg("loginStatus","اتصال اولیه تنظیم شد. حالا با ایمیل و رمز حساب بازار پیوند وارد شو.");}catch(err){msg("configStatus","خطا در تنظیم اتصال: "+err.message)}});
 $("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();const f=Object.fromEntries(new FormData(e.target));msg("loginStatus","در حال ورود...");
  const {error}=await sb.auth.signInWithPassword({email:f.email,password:f.password});
