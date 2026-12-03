@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102a43"><title>پنل تأمین‌کننده | بازار پیوند ایران</title>
+<style>
+:root{--navy:#102a43;--gold:#e4b64d;--ink:#172b3a;--muted:#667788;--bg:#f4f7fa;--line:#e4eaf0;--green:#167b59;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.9 Tahoma,Arial,sans-serif}button,input,textarea{font:inherit}.wrap{width:min(1000px,94%);margin:22px auto}.head{background:var(--navy);color:#fff;padding:22px;border-radius:16px}.head h1{margin:0;color:var(--gold)}.head p{margin:5px 0}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:17px;margin:14px 0}.btn{border:0;border-radius:9px;padding:9px 14px;font-weight:bold;background:var(--navy);color:white;cursor:pointer}.gold{background:var(--gold);color:#182a39}.light{background:#edf2f6;color:var(--navy)}.field label{display:block;font-weight:bold;margin:6px 0}.field input,.field textarea{width:100%;padding:10px;border:1px solid #ccd6df;border-radius:9px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.status{background:#edf2f6;border-radius:9px;padding:10px;margin:10px 0;overflow-wrap:anywhere}.muted{color:var(--muted);font-size:13px}.request{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}.request h3{margin:0 0 6px}.pill{display:inline-block;background:#edf2f6;border-radius:20px;padding:2px 9px;font-size:12px}.hidden{display:none}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.empty{text-align:center;padding:25px;color:var(--muted)}a{color:var(--navy)}
+</style></head><body><main class="wrap">
+<header class="head"><h1>پنل تأمین‌کنندگان بازار پیوند</h1><p>درخواست‌های ارجاع‌شده را ببین، قیمت و شرایطت را ثبت کن.</p></header>
+<section class="card" id="authCard"><h2>ورود تأمین‌کننده</h2><p class="muted">با همان حسابی وارد شو که هنگام ثبت‌نام تأمین‌کننده استفاده کردی.</p><form id="loginForm" class="grid"><div class="field"><label>ایمیل</label><input name="email" type="email" required></div><div class="field"><label>رمز عبور</label><input name="password" type="password" required></div><div style="align-self:end"><button class="btn gold">ورود</button></div></form><div id="authStatus" class="status">برای مشاهده درخواست‌ها وارد شو.</div></section>
+<section class="card hidden" id="app"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h2 id="supplierName">درخواست‌های اختصاص‌یافته</h2><button class="btn light" id="logout">خروج</button></div><div id="pageStatus" class="status">در حال دریافت درخواست‌ها...</div><div id="requests"></div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+const sb=window.supabase.createClient("https://afiprpvrwenrlrpqfzyi.supabase.co","sb_publishable_rCLjl38vB0a4W1su1Gk8SQ_v38N77Ou");
+const $=id=>document.getElementById(id);const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let supplier=null;
+function status(t){$("pageStatus").textContent=t}
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));$("authStatus").textContent="در حال ورود...";const {error}=await sb.auth.signInWithPassword({email:f.email,password:f.password});if(error){$("authStatus").textContent="ورود ناموفق: "+error.message;return}await start()});
+$("logout").addEventListener("click",async()=>{await sb.auth.signOut();$("app").classList.add("hidden");$("authCard").classList.remove("hidden")});
+async function start(){
+ const {data:{user}}=await sb.auth.getUser();if(!user)return;
+ const {data:s,error}=await sb.from("suppliers").select("id,business_name,verified,active").eq("owner_id",user.id).maybeSingle();
+ if(error){$("authStatus").textContent="خطا در خواندن پروفایل تأمین‌کننده: "+error.message;return}
+ if(!s){$("authStatus").textContent="برای این حساب پرونده تأمین‌کننده ثبت نشده است. ابتدا از صفحه اصلی بخش «ثبت کالا» را تکمیل کن.";return}
+ supplier=s;$("authCard").classList.add("hidden");$("app").classList.remove("hidden");$("supplierName").textContent="درخواست‌های "+s.business_name;
+ if(!s.verified||!s.active){status("حساب تأمین‌کننده هنوز توسط مدیر تأیید و فعال نشده است. پس از تأیید، درخواست‌های مرتبط اینجا نمایش داده می‌شوند.");return}
+ await loadRequests();
+}
+async function loadRequests(){
+ status("در حال دریافت درخواست‌ها...");
+ const {data:rows,error}=await sb.from("request_recipients").select("id,status,request_id,supply_requests(id,item_name,category,quantity,city,details,created_at)").eq("supplier_id",supplier.id).order("sent_at",{ascending:false});
+ if(error){status("خطا در دریافت درخواست‌ها: "+error.message);return}
+ if(!rows?.length){status("فعلاً درخواست مرتبطی برای شما ارسال نشده است.");$("requests").innerHTML="";return}
+ status(rows.length+" درخواست ارجاع‌شده");
+ const reqIds=rows.map(x=>x.request_id);
+ const {data:offers, error:offerErr}=await sb.from("supplier_offers").select("id,request_id,price,quantity,minimum_order,delivery_terms,valid_until,notes").eq("supplier_id",supplier.id).in("request_id",reqIds);
+ if(offerErr){status("درخواست‌ها دریافت شدند؛ خطا در خواندن پیشنهادهای شما: "+offerErr.message);return}
+ const offerMap=new Map((offers||[]).map(o=>[o.request_id,o]));
+ $("requests").innerHTML=rows.map(row=>{
+  const r=row.supply_requests||{},o=offerMap.get(row.request_id);
+  return '<article class="request"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3>'+esc(r.item_name)+'</h3><span class="pill">'+esc(row.status==="responded"?"پاسخ داده‌شده":row.status==="viewed"?"مشاهده‌شده":"جدید")+'</span></div><p>دسته: '+esc(r.category)+' | مقدار: '+esc(r.quantity||"اعلام نشده")+' | شهر: '+esc(r.city)+'</p><p class="muted">'+esc(r.details||"بدون توضیحات تکمیلی")+'</p><div class="muted">شناسه درخواست: '+esc(row.request_id)+'</div><form class="offerForm" data-request="'+row.request_id+'"><div class="grid"><div class="field"><label>قیمت کل پیشنهادی (تومان) *</label><input name="price" type="number" min="0" step="1" required value="'+(o?esc(o.price):"")+'"></div><div class="field"><label>مقدار قابل تأمین</label><input name="quantity" value="'+(o?esc(o.quantity):esc(r.quantity||""))+'"></div><div class="field"><label>حداقل سفارش</label><input name="minimum_order" value="'+(o?esc(o.minimum_order):"")+'"></div><div class="field"><label>اعتبار پیشنهاد تا</label><input name="valid_until" type="date" value="'+(o?esc(o.valid_until):"")+'"></div><div class="field"><label>شرایط ارسال</label><input name="delivery_terms" value="'+(o?esc(o.delivery_terms):"")+'"></div><div class="field"><label>توضیحات</label><input name="notes" value="'+(o?esc(o.notes):"")+'"></div></div><div class="actions"><button class="btn gold" type="submit">'+(o?"به‌روزرسانی پیشنهاد":"ثبت پیشنهاد قیمت")+'</button></div></form></article>';
+ }).join("");
+ document.querySelectorAll(".offerForm").forEach(form=>form.addEventListener("submit",submitOffer));
+ const pending=rows.filter(x=>x.status==="pending");
+ for(const row of pending){await sb.from("request_recipients").update({status:"viewed"}).eq("id",row.id)}
+}
+async function submitOffer(e){
+ e.preventDefault();const form=e.currentTarget;const f=Object.fromEntries(new FormData(form));const payload={request_id:form.dataset.request,supplier_id:supplier.id,price:Number(f.price),quantity:f.quantity||null,minimum_order:f.minimum_order||null,valid_until:f.valid_until||null,delivery_terms:f.delivery_terms||null,notes:f.notes||null};
+ const {error}=await sb.from("supplier_offers").upsert(payload,{onConflict:"request_id,supplier_id"});
+ if(error){status("ثبت پیشنهاد انجام نشد: "+error.message);return}
+ status("پیشنهاد شما با موفقیت ثبت شد و برای خریدار قابل مشاهده است.");await loadRequests();
+}
+sb.auth.getSession().then(({data})=>{if(data.session)start()});
+</script></body></html>
