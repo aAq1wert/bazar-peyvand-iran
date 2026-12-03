@@ -207,7 +207,7 @@ for select to anon, authenticated using (
     select 1 from public.suppliers s
     where s.id = supplier_id and s.active = true and s.verified = true
   )
-  or exists (select 1 from public.suppliers s where s.id = supplier_id and s.owner_id = auth.uid())
+  or exists (select 1 from public.suppliers s where s.id = request_recipients.supplier_id and s.owner_id = auth.uid())
   or public.is_admin()
 );
 
@@ -236,7 +236,7 @@ for select to authenticated using (
   or exists (
     select 1 from public.request_recipients rr
     join public.suppliers s on s.id = rr.supplier_id
-    where rr.request_id = id and s.owner_id = auth.uid()
+    where rr.request_id = supply_requests.id and s.owner_id = auth.uid()
   )
   or public.is_admin()
 );
@@ -255,7 +255,7 @@ drop policy if exists "recipients_read_parties" on public.request_recipients;
 create policy "recipients_read_parties" on public.request_recipients
 for select to authenticated using (
   exists (select 1 from public.suppliers s where s.id = supplier_id and s.owner_id = auth.uid())
-  or exists (select 1 from public.supply_requests r where r.id = request_id and r.buyer_id = auth.uid())
+  or exists (select 1 from public.supply_requests r where r.id = request_recipients.request_id and r.buyer_id = auth.uid())
   or public.is_admin()
 );
 
@@ -263,8 +263,8 @@ for select to authenticated using (
 drop policy if exists "offers_read_parties" on public.supplier_offers;
 create policy "offers_read_parties" on public.supplier_offers
 for select to authenticated using (
-  exists (select 1 from public.supply_requests r where r.id = request_id and r.buyer_id = auth.uid())
-  or exists (select 1 from public.suppliers s where s.id = supplier_id and s.owner_id = auth.uid())
+  exists (select 1 from public.supply_requests r where r.id = supplier_offers.request_id and r.buyer_id = auth.uid())
+  or exists (select 1 from public.suppliers s where s.id = supplier_offers.supplier_id and s.owner_id = auth.uid())
   or public.is_admin()
 );
 
@@ -274,8 +274,8 @@ for insert to authenticated with check (
   exists (
     select 1 from public.request_recipients rr
     join public.suppliers s on s.id = rr.supplier_id
-    where rr.request_id = request_id
-      and rr.supplier_id = supplier_id
+    where rr.request_id = supplier_offers.request_id
+      and rr.supplier_id = supplier_offers.supplier_id
       and s.owner_id = auth.uid()
       and rr.status in ('pending','viewed')
   )
@@ -285,8 +285,8 @@ for insert to authenticated with check (
 drop policy if exists "deals_read_parties_admin" on public.deals;
 create policy "deals_read_parties_admin" on public.deals
 for select to authenticated using (
-  exists (select 1 from public.supply_requests r where r.id = request_id and r.buyer_id = auth.uid())
-  or exists (select 1 from public.suppliers s where s.id = supplier_id and s.owner_id = auth.uid())
+  exists (select 1 from public.supply_requests r where r.id = deals.request_id and r.buyer_id = auth.uid())
+  or exists (select 1 from public.suppliers s where s.id = deals.supplier_id and s.owner_id = auth.uid())
   or public.is_admin()
 );
 
@@ -355,8 +355,8 @@ create policy "offers_insert_assigned_supplier" on public.supplier_offers
 for insert to authenticated with check (
   exists (
     select 1 from public.request_recipients rr
-    where rr.request_id = request_id
-      and rr.supplier_id = supplier_id
+    where rr.request_id = supplier_offers.request_id
+      and rr.supplier_id = supplier_offers.supplier_id
       and rr.status in ('pending','viewed')
   )
   and public.is_supplier_owner(supplier_id)
