@@ -57,9 +57,7 @@ async function checkSession(){
  if(error){show("loginCard");msg("loginStatus","خطا در خواندن پروفایل: "+error.message+" — بررسی کن فایل schema.sql در همین پروژه اجرا شده باشد.");return}
  if(!profile||profile.role!=="admin"){
   show("setupCard");$("userId").textContent=session.user.id;
-  $("adminSql").textContent="update public.profiles
-set role = 'admin'
-where id = '"+session.user.id+"';";
+  $("adminSql").textContent = ["update public.profiles","set role = 'admin'","where id = '"+session.user.id+"';"].join("\n")
   return;
  }
  show("dashboard");$("welcome").textContent="خوش آمدی"+(profile.full_name?"، "+profile.full_name:"");await loadTab(activeTab);
