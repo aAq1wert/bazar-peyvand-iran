@@ -34,7 +34,7 @@
 </section>
 <section class="hidden" id="dashboard">
 <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><strong id="welcome"></strong><div class="muted">دسترسی مدیر تأیید شد.</div></div><button class="btn light" id="logout" type="button">خروج</button></div>
-<div class="tabs"><button class="btn active" data-tab="suppliers">تأمین‌کنندگان</button><button class="btn light" data-tab="products">کالاها</button><button class="btn light" data-tab="requests">درخواست‌های خرید</button><button class="btn light" data-tab="offers">پیشنهادهای قیمت</button><button class="btn light" data-tab="commission">محاسبه کمیسیون (همین پنل)</button></div>
+<div class="tabs"><button class="btn active" data-tab="suppliers">تأمین‌کنندگان</button><button class="btn light" data-tab="products">کالاها</button><button class="btn light" data-tab="requests">درخواست‌های خرید</button><button class="btn light" data-tab="offers">پیشنهادهای قیمت</button><button class="btn light" data-tab="commission">مدیریت کمیسیون</button></div>
 <div id="panelStatus" class="status">در حال دریافت اطلاعات...</div>
 <div id="panelContent" class="tablewrap"></div>
 </div>
@@ -46,7 +46,7 @@ let sb=null;
 function initClient(){try{const cfg={url:"https://afiprpvrwenrlrpqfzyi.supabase.co",key:"sb_publishable_rCLjl38vB0a4W1su1Gk8SQ_v38N77Ou"};if(!window.supabase?.createClient){show("configCard");msg("configStatus","کتابخانه اتصال بارگذاری نشده است. اینترنت یا مسدود نبودن cdn.jsdelivr.net را بررسی کن و صفحه را دوباره باز کن.");return false}localStorage.setItem("bp_admin_supabase",JSON.stringify(cfg));sb=window.supabase.createClient(cfg.url,cfg.key);return true}catch(err){show("configCard");msg("configStatus","خطا در راه‌اندازی اتصال: "+err.message);return false}}
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let activeTab="suppliers";
+let activeTab=location.hash==="#commission"?"commission":"suppliers";
 function show(el){["configCard","loginCard","setupCard","dashboard"].forEach(id=>$(id).classList.add("hidden"));$(el).classList.remove("hidden")}
 function msg(id,s){$(id).textContent=s}
 async function checkSession(){
@@ -70,7 +70,7 @@ $("loginForm").addEventListener("submit",async e=>{
 });
 $("copySql").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("adminSql").textContent);$("copySql").textContent="کپی شد"}catch(e){msg("loginStatus","متن دستور را انتخاب و دستی کپی کن.")}});
 $("logout").addEventListener("click",async()=>{await sb.auth.signOut();show("loginCard");msg("loginStatus","از حساب خارج شدی.")});
-document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{activeTab=b.dataset.tab;document.querySelectorAll("[data-tab]").forEach(x=>{x.className="btn "+(x===b?"active":"light")});loadTab(activeTab)}));
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{activeTab=b.dataset.tab;if(activeTab==="commission")history.replaceState(null,"","#commission");else history.replaceState(null,"","#"+activeTab);document.querySelectorAll("[data-tab]").forEach(x=>{x.className="btn "+(x===b?"active":"light")});loadTab(activeTab)}));
 async function loadTab(tab){
  msg("panelStatus",tab==="commission"?"کمیسیون در همین پنل مدیر و با همان نشست ورود بارگذاری می‌شود؛ ورود مجدد لازم نیست.":"در حال دریافت اطلاعات...");$("panelContent").innerHTML="";
  if(tab==="suppliers"){
