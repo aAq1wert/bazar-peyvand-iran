@@ -32,6 +32,8 @@
 <button class="cat" data-cat="نوشیدنی" onclick="filterCategory('نوشیدنی')"><span class="emoji">🧃</span><b>نوشیدنی</b></button>
 <button class="cat" data-cat="لبنیات" onclick="filterCategory('لبنیات')"><span class="emoji">🥛</span><b>لبنیات</b></button>
 <button class="cat" data-cat="شوینده و بهداشتی" onclick="filterCategory('شوینده و بهداشتی')"><span class="emoji">🧴</span><b>شوینده و بهداشتی</b></button>
+<button class="cat" data-cat="پوشاک" onclick="filterCategory('پوشاک')"><span class="emoji">👕</span><b>پوشاک</b></button>
+<button class="cat" data-cat="کفش" onclick="filterCategory('کفش')"><span class="emoji">👟</span><b>کفش</b></button>
 <button class="cat" data-cat="تجهیزات و سایر" onclick="filterCategory('تجهیزات و سایر')"><span class="emoji">📦</span><b>تجهیزات و سایر</b></button>
 </div></div></section>
 <section class="section" id="products" style="padding-top:0"><div class="wrap"><div class="sectionHead"><div><h2>نمونه کالاهای بازار</h2><p>این موارد نمونه نمایشی هستند و آگهی فروش واقعی محسوب نمی‌شوند.</p></div></div>
@@ -51,14 +53,14 @@
 <div class="field"><label>نام و نام خانوادگی *</label><input name="name" required placeholder="نام شما"></div>
 <div class="field"><label>شماره تماس *</label><input name="phone" required inputmode="tel" placeholder="09xxxxxxxxx"></div>
 <div class="field"><label>نام کالای موردنیاز *</label><input name="item" required placeholder="مثلاً روغن خوراکی"></div>
-<div class="field"><label>دسته‌بندی</label><select name="category"><option>مواد غذایی</option><option>نوشیدنی</option><option>لبنیات</option><option>شوینده و بهداشتی</option><option>تجهیزات و سایر</option></select></div>
+<div class="field"><label>دسته‌بندی</label><select name="category"><option>مواد غذایی</option><option>نوشیدنی</option><option>لبنیات</option><option>شوینده و بهداشتی</option><option>پوشاک</option><option>کفش</option><option>تجهیزات و سایر</option></select></div>
 <div class="field"><label>مقدار یا تعداد تقریبی</label><input name="quantity" placeholder="مثلاً ۵۰ کارتن"></div>
 <div class="field"><label>شهر محل تحویل</label><input name="city" required placeholder="مثلاً یزد"></div>
 <div class="field full"><label>توضیحات تکمیلی</label><textarea name="details" placeholder="برند، کیفیت، بودجه یا شرایط مدنظر..."></textarea></div>
 </div><div class="notice">برای ثبت درخواست واقعی وارد حساب شو. درخواست به حداکثر ۵ تأمین‌کننده فعال و تأییدشده متناسب با دسته کالا و شهر ارسال می‌شود. اگر هنوز تأمین‌کننده مناسبی نباشد، درخواست در صف انتظار می‌ماند. پیگیری پاسخ‌ها از صفحه پیگیری درخواست‌ها انجام می‌شود.</div><button class="btn dark" type="submit">ثبت درخواست تأمین</button></form></div></section>
 <section class="section" id="supplier"><div class="wrap"><div class="sectionHead"><div><h2>ثبت کالای فروشنده</h2><p>برای آزمایش ظاهر و جریان ثبت کالا</p></div></div><form class="formArea" id="supplierForm"><div class="formGrid">
 <div class="field"><label>نام فروشنده یا مجموعه *</label><input name="seller" required></div><div class="field"><label>شماره تماس *</label><input name="phone" required inputmode="tel"></div>
-<div class="field"><label>نام کالا *</label><input name="item" required></div><div class="field"><label>دسته‌بندی</label><select name="category"><option>مواد غذایی</option><option>نوشیدنی</option><option>لبنیات</option><option>شوینده و بهداشتی</option><option>تجهیزات و سایر</option></select></div>
+<div class="field"><label>نام کالا *</label><input name="item" required></div><div class="field"><label>دسته‌بندی</label><select name="category"><option>مواد غذایی</option><option>نوشیدنی</option><option>لبنیات</option><option>شوینده و بهداشتی</option><option>پوشاک</option><option>کفش</option><option>تجهیزات و سایر</option></select></div>
 <div class="field"><label>قیمت (تومان)</label><input name="price" inputmode="numeric" placeholder="مثلاً 250000"></div><div class="field"><label>نوع فروش</label><select name="type"><option>عمده</option><option>خرده</option><option>عمده و خرده</option></select></div>
 <div class="field"><label>حداقل سفارش</label><input name="minimum" placeholder="مثلاً ۱۰ کارتن"></div><div class="field"><label>شهر</label><input name="city" placeholder="مثلاً یزد"></div>
 </div><div class="notice">برای ثبت کالا باید وارد حساب شوی. پس از ثبت اطلاعات، مدیر حساب تأمین‌کننده را بررسی می‌کند. بعد از تأیید، کالا در بازار نمایش داده می‌شود و درخواست‌های مرتبط در پنل تأمین‌کننده قابل پاسخ‌گویی است.</div><button class="btn dark" type="submit">ثبت کالا برای بررسی</button></form></div></section>
