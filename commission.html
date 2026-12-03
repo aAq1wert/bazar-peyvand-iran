@@ -13,44 +13,92 @@ body{margin:0;background:#f3f6f9;color:#183047;font:15px/1.9 Tahoma,Arial}.wrap{
 </section><div id="globalStatus" class="status">برای شروع وارد حساب مدیر شو.</div></main>
 <script>
 const $=id=>document.getElementById(id);
-function loadScript(src){return new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=src;s.onload=resolve;s.onerror=()=>reject(new Error("بارگذاری کتابخانه ناموفق بود: "+src));document.head.appendChild(s);});}
+const URL="https://afiprpvrwenrlrpqfzyi.supabase.co";
+const KEY="sb_publishable_rCLjl38vB0a4W1su1Gk8SQ_v38N77Ou";
+let sb=null, currentRates={buyer_rate:1,supplier_rate:2};
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function status(s){$("globalStatus").textContent=s}
+function withTimeout(p,ms,label){return Promise.race([p,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label)),ms))])}
+function loadScript(src){
+ return new Promise((resolve,reject)=>{
+  const s=document.createElement("script");let settled=false;
+  const finish=(err)=>{if(settled)return;settled=true;clearTimeout(timer);if(err){s.remove();reject(err)}else resolve()};
+  const timer=setTimeout(()=>finish(new Error("مهلت بارگذاری کتابخانه تمام شد")),8000);
+  s.src=src;s.async=true;s.onload=()=>finish();s.onerror=()=>finish(new Error("بارگذاری ناموفق"));
+  document.head.appendChild(s);
+ });
+}
 async function ensureSupabase(){
  if(window.supabase?.createClient)return;
- try{await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2");}catch(e1){
-  try{await loadScript("https://unpkg.com/@supabase/supabase-js@2");}catch(e2){throw new Error("کتابخانه اتصال بارگذاری نشد. اینترنت یا فیلترشکن را بررسی کن و دوباره صفحه را باز کن.");}
- }
- if(!window.supabase?.createClient)throw new Error("کتابخانه اتصال آماده نشد.");
+ const urls=[
+  "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js",
+  "https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"
+ ];
+ let last;
+ for(const u of urls){try{await loadScript(u);if(window.supabase?.createClient)return}catch(e){last=e}}
+ throw new Error("اتصال‌ساز بارگذاری نشد. اینترنت یا فیلترشکن را بررسی کن؛ سپس صفحه را دوباره باز کن. ("+(last?.message||"خطای شبکه")+")");
 }
-async function init(){
- await ensureSupabase();
- const URL="https://afiprpvrwenrlrpqfzyi.supabase.co",KEY="sb_publishable_rCLjl38vB0a4W1su1Gk8SQ_v38N77Ou";
- const sb=window.supabase.createClient(URL,KEY);
-const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let currentRates={buyer_rate:1,supplier_rate:2};
-function status(s){$("globalStatus").textContent=s}
 async function boot(){
- const {data:{session}}=await sb.auth.getSession();
+ const {data:{session},error:sessionError}=await withTimeout(sb.auth.getSession(),15000,"پاسخ سرور دیر رسید؛ اتصال اینترنت را بررسی کن.");
+ if(sessionError)throw sessionError;
  if(!session){$("login").classList.remove("hidden");$("app").classList.add("hidden");return}
- const {data:p,error}=await sb.from("profiles").select("role").eq("id",session.user.id).maybeSingle();
- if(error||p?.role!=="admin"){status("این حساب دسترسی مدیر ندارد. با حساب مدیر بازار پیوند وارد شو.");return}
+ const {data:p,error}=await withTimeout(sb.from("profiles").select("role").eq("id",session.user.id).maybeSingle(),15000,"بررسی سطح دسترسی زمان‌بر شد.");
+ if(error)throw error;
+ if(p?.role!=="admin"){status("این حساب دسترسی مدیر ندارد. با ایمیل مدیر بازار پیوند وارد شو.");return}
  $("login").classList.add("hidden");$("app").classList.remove("hidden");await load();
 }
-$("loginForm").onsubmit=async e=>{e.preventDefault();const btn=$("loginBtn");btn.disabled=true;btn.textContent="در حال بررسی...";$("loginStatus").textContent="درخواست ورود ارسال شد؛ لطفاً چند لحظه صبر کن.";try{const x=Object.fromEntries(new FormData(e.target));const {data,error}=await sb.auth.signInWithPassword({email:x.email.trim(),password:x.password});if(error){$("loginStatus").textContent="ورود ناموفق: "+error.message;return}if(!data?.user){$("loginStatus").textContent="ورود تأیید نشد؛ دوباره تلاش کن.";return}await boot()}catch(err){$("loginStatus").textContent="خطا در اتصال یا ورود: "+(err?.message||String(err))}finally{btn.disabled=false;btn.textContent="ورود"}};
 async function load(){
- const [s,d,o]=await Promise.all([sb.from("commission_settings").select("buyer_rate,supplier_rate").eq("id",true).maybeSingle(),sb.from("deals").select("id,request_id,supplier_id,agreed_amount,buyer_commission_rate,supplier_commission_rate,buyer_commission_amount,supplier_commission_amount,status,created_at,suppliers(business_name),supply_requests(item_name,city)").order("created_at",{ascending:false}),sb.from("supplier_offers").select("id,request_id,supplier_id,price,suppliers(business_name),supply_requests(item_name,city)").order("created_at",{ascending:false})]);
- const err=s.error||d.error||o.error;if(err){status("ابتدا فایل supabase/commission.sql را در SQL Editor اجرا کن. جزئیات: "+err.message);return}
- currentRates=s.data||{buyer_rate:1,supplier_rate:2};$("settingsForm").elements.buyer_rate.value=currentRates.buyer_rate;$("settingsForm").elements.supplier_rate.value=currentRates.supplier_rate;
+ const [s,d,o]=await withTimeout(Promise.all([
+  sb.from("commission_settings").select("buyer_rate,supplier_rate").eq("id",true).maybeSingle(),
+  sb.from("deals").select("id,request_id,supplier_id,agreed_amount,buyer_commission_rate,supplier_commission_rate,buyer_commission_amount,supplier_commission_amount,status,created_at,suppliers(business_name),supply_requests(item_name,city)").order("created_at",{ascending:false}),
+  sb.from("supplier_offers").select("id,request_id,supplier_id,price,suppliers(business_name),supply_requests(item_name,city)").order("created_at",{ascending:false})
+ ]),20000,"دریافت اطلاعات از پایگاه داده بیش از حد طول کشید.");
+ const err=s.error||d.error||o.error;if(err){status("خطای پایگاه داده: "+err.message);return}
+ currentRates=s.data||{buyer_rate:1,supplier_rate:2};
+ $("settingsForm").elements.buyer_rate.value=currentRates.buyer_rate;
+ $("settingsForm").elements.supplier_rate.value=currentRates.supplier_rate;
  const done=new Set((d.data||[]).map(x=>x.request_id+"|"+x.supplier_id));
  const available=(o.data||[]).filter(x=>!done.has(x.request_id+"|"+x.supplier_id));
- $("dealForm").elements.offer.innerHTML='<option value="">یک پیشنهاد را انتخاب کن</option>'+available.map(x=>'<option value="'+esc(x.request_id)+"|"+esc(x.supplier_id)+'">'+esc(x.supply_requests?.item_name||"کالا")+" — "+esc(x.suppliers?.business_name||"تأمین‌کننده")+" — "+Number(x.price).toLocaleString("fa-IR")+" تومان</option>").join("");
+ $("dealForm").elements.offer.innerHTML='<option value="">یک پیشنهاد را انتخاب کن</option>'+available.map(x=>'<option value="'+esc(x.request_id)+"|"+esc(x.supplier_id)+'">'+esc(x.supply_requests?.item_name||"کالا")+" — "+esc(x.suppliers?.business_name||"تأمین‌کننده")+" — "+Number(x.price).toLocaleString("fa-IR")+" تومان</option>').join("");
  const rows=d.data||[];
  $("deals").innerHTML=rows.length?'<table><thead><tr><th>کالا</th><th>تأمین‌کننده</th><th>مبلغ معامله</th><th>کمیسیون خریدار</th><th>کمیسیون تأمین‌کننده</th><th>جمع درآمد</th><th>وضعیت</th></tr></thead><tbody>'+rows.map(x=>{const a=Number(x.buyer_commission_amount),b=Number(x.supplier_commission_amount);return "<tr><td>"+esc(x.supply_requests?.item_name||"—")+"</td><td>"+esc(x.suppliers?.business_name||"—")+"</td><td>"+Number(x.agreed_amount).toLocaleString("fa-IR")+"</td><td>"+a.toLocaleString("fa-IR")+" ("+esc(x.buyer_commission_rate)+"٪)</td><td>"+b.toLocaleString("fa-IR")+" ("+esc(x.supplier_commission_rate)+"٪)</td><td class='sum'>"+(a+b).toLocaleString("fa-IR")+"</td><td>"+esc(x.status)+"</td></tr>"}).join("")+"</tbody></table>":'<p class="muted">هنوز معامله‌ای ثبت نشده است.</p>';
- status("درصدهای فعلی: خریدار "+currentRates.buyer_rate+"٪ و تأمین‌کننده "+currentRates.supplier_rate+"٪. تعداد معاملات ثبت‌شده: "+rows.length);
+ status("اتصال برقرار شد. درصد خریدار "+currentRates.buyer_rate+"٪ و تأمین‌کننده "+currentRates.supplier_rate+"٪؛ معاملات ثبت‌شده: "+rows.length);
 }
-$("settingsForm").onsubmit=async e=>{e.preventDefault();const x=Object.fromEntries(new FormData(e.target)),buyer_rate=Number(x.buyer_rate),supplier_rate=Number(x.supplier_rate);if([buyer_rate,supplier_rate].some(n=>!Number.isFinite(n)||n<0||n>100)){status("هر درصد باید بین صفر تا ۱۰۰ باشد.");return}const {error}=await sb.from("commission_settings").upsert({id:true,buyer_rate,supplier_rate},{onConflict:"id"});if(error){status("ذخیره انجام نشد: "+error.message);return}status("درصدها ذخیره شد.");await load()};
-$("dealForm").onsubmit=async e=>{e.preventDefault();const x=Object.fromEntries(new FormData(e.target)),parts=x.offer.split("|"),amount=Number(x.amount);if(parts.length!==2||!Number.isFinite(amount)||amount<=0){status("پیشنهاد و مبلغ معامله را درست وارد کن.");return}const {error}=await sb.from("deals").insert({request_id:parts[0],supplier_id:parts[1],agreed_amount:amount,commission_rate:0,buyer_commission_rate:currentRates.buyer_rate,supplier_commission_rate:currentRates.supplier_rate,status:"completed"});if(error){status("ثبت معامله انجام نشد: "+error.message);return}e.target.reset();status("معامله ثبت شد و کمیسیون هر دو طرف محاسبه شد.");await load()};
-$("logout").onclick=async()=>{await sb.auth.signOut();location.reload()};
-boot().catch(e=>status("خطا: "+e.message));
-}
-init().catch(e=>{ $("loginStatus").textContent=e.message; $("globalStatus").textContent=e.message; });
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const btn=$("loginBtn");btn.disabled=true;btn.textContent="در حال اتصال...";
+ $("loginStatus").textContent="درخواست دریافت شد؛ در حال آماده‌سازی اتصال امن...";
+ try{
+  await withTimeout(ready,18000,"اتصال به کتابخانه آماده نشد. صفحه را تازه‌سازی کن.");
+  const x=Object.fromEntries(new FormData(e.currentTarget));
+  $("loginStatus").textContent="در حال بررسی ایمیل و رمز...";
+  const {data,error}=await withTimeout(sb.auth.signInWithPassword({email:x.email.trim(),password:x.password}),20000,"سرور ورود پاسخ نداد؛ اینترنت یا فیلترشکن را بررسی کن.");
+  if(error)throw error;
+  if(!data?.user)throw new Error("ورود تأیید نشد؛ دوباره تلاش کن.");
+  $("loginStatus").textContent="ورود انجام شد؛ در حال بررسی دسترسی مدیر...";
+  await boot();
+ }catch(err){$("loginStatus").textContent="مشکل ورود: "+(err?.message||String(err));}
+ finally{btn.disabled=false;btn.textContent="ورود"}
+});
+$("settingsForm").addEventListener("submit",async e=>{
+ e.preventDefault();const x=Object.fromEntries(new FormData(e.currentTarget)),buyer_rate=Number(x.buyer_rate),supplier_rate=Number(x.supplier_rate);
+ if([buyer_rate,supplier_rate].some(n=>!Number.isFinite(n)||n<0||n>100)){status("هر درصد باید بین صفر تا ۱۰۰ باشد.");return}
+ const {error}=await sb.from("commission_settings").upsert({id:true,buyer_rate,supplier_rate},{onConflict:"id"});
+ if(error){status("ذخیره انجام نشد: "+error.message);return}status("درصدها ذخیره شد.");await load();
+});
+$("dealForm").addEventListener("submit",async e=>{
+ e.preventDefault();const x=Object.fromEntries(new FormData(e.currentTarget)),parts=x.offer.split("|"),amount=Number(x.amount);
+ if(parts.length!==2||!Number.isFinite(amount)||amount<=0){status("پیشنهاد و مبلغ معامله را درست وارد کن.");return}
+ const {error}=await sb.from("deals").insert({request_id:parts[0],supplier_id:parts[1],agreed_amount:amount,commission_rate:0,buyer_commission_rate:currentRates.buyer_rate,supplier_commission_rate:currentRates.supplier_rate,status:"completed"});
+ if(error){status("ثبت معامله انجام نشد: "+error.message);return}e.currentTarget.reset();status("معامله ثبت شد و کمیسیون هر دو طرف محاسبه شد.");await load();
+});
+$("logout").addEventListener("click",async()=>{if(sb)await sb.auth.signOut();location.reload()});
+const ready=(async()=>{
+ $("loginStatus").textContent="در حال آماده‌سازی اتصال به سامانه...";
+ await ensureSupabase();
+ sb=window.supabase.createClient(URL,KEY);
+ $("loginStatus").textContent="اتصال آماده است؛ ایمیل و رمز مدیر را وارد کن.";
+ try{await boot()}catch(e){status("خطای بررسی حساب: "+(e?.message||String(e)))}
+})();
+ready.catch(e=>{$("loginStatus").textContent="خطای اتصال: "+(e?.message||String(e));status("اتصال برقرار نشد؛ متن خطا در بخش ورود نمایش داده شده است.")});
 </script></body></html>
