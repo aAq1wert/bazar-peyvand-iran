@@ -43,7 +43,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 let sb=null;
-function initClient(){try{const cfg=JSON.parse(localStorage.getItem("bp_admin_supabase")||"null");if(!cfg?.url||!cfg?.key){show("configCard");return false}if(!window.supabase?.createClient){show("configCard");msg("configStatus","کتابخانه اتصال بارگذاری نشده است. اینترنت یا مسدود نبودن cdn.jsdelivr.net را بررسی کن و صفحه را دوباره باز کن.");return false}sb=window.supabase.createClient(cfg.url,cfg.key);return true}catch(err){show("configCard");msg("configStatus","خطا در راه‌اندازی اتصال: "+err.message);return false}}
+function initClient(){try{const cfg={url:"https://afiprpvrwenrlrpqfzyi.supabase.co",key:"sb_publishable_rCLjl38vB0a4W1su1Gk8SQ_v38N77Ou"};if(!window.supabase?.createClient){show("configCard");msg("configStatus","کتابخانه اتصال بارگذاری نشده است. اینترنت یا مسدود نبودن cdn.jsdelivr.net را بررسی کن و صفحه را دوباره باز کن.");return false}localStorage.setItem("bp_admin_supabase",JSON.stringify(cfg));sb=window.supabase.createClient(cfg.url,cfg.key);return true}catch(err){show("configCard");msg("configStatus","خطا در راه‌اندازی اتصال: "+err.message);return false}}
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let activeTab="suppliers";
