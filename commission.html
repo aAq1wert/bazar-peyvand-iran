@@ -11,7 +11,7 @@ body{margin:0;background:#f3f6f9;color:#183047;font:15px/1.9 Tahoma,Arial}.wrap{
 <div class="card"><h3>سوابق معاملات و درآمد کمیسیون</h3><div id="deals" class="tablewrap"></div></div>
 <div class="card"><button class="btn" id="logout" type="button">خروج از حساب</button><a href="admin.html">بازگشت به پنل مدیریت</a></div>
 </section><div id="globalStatus" class="status">برای شروع وارد حساب مدیر شو.</div></main>
-<script src="https://unpkg.com/@supabase/supabase-js@2"></script><script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const URL="https://afiprpvrwenrlrpqfzyi.supabase.co",KEY="sb_publishable_rCLjl38vB0a4W1su1Gk8SQ_v38N77Ou";
 const $=id=>document.getElementById(id);
 if(!window.supabase?.createClient){$("loginStatus").textContent="کتابخانه ورود بارگذاری نشده است. اینترنت گوشی را بررسی کن و صفحه را دوباره باز کن.";throw new Error("Supabase library not loaded");}
