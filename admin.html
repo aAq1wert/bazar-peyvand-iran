@@ -73,7 +73,9 @@ $("logout").addEventListener("click",async()=>{await sb.auth.signOut();show("log
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{activeTab=b.dataset.tab;if(activeTab==="commission")history.replaceState(null,"","#commission");else history.replaceState(null,"","#"+activeTab);document.querySelectorAll("[data-tab]").forEach(x=>{x.className="btn "+(x===b?"active":"light")});loadTab(activeTab)}));
 async function loadTab(tab){
  msg("panelStatus",tab==="commission"?"کمیسیون در همین پنل مدیر و با همان نشست ورود بارگذاری می‌شود؛ ورود مجدد لازم نیست.":"در حال دریافت اطلاعات...");$("panelContent").innerHTML="";
- if(tab==="suppliers"){
+ if(tab==="overview"){
+  await loadOverview();
+ }else if(tab==="suppliers"){
   const {data,error}=await sb.from("suppliers").select("id,business_name,categories,service_cities,verified,active,created_at,owner_id").order("created_at",{ascending:false});
   if(error){msg("panelStatus","خطا: "+error.message);return}
   msg("panelStatus",(data||[]).length+" تأمین‌کننده ثبت‌شده");
