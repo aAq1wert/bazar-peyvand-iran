@@ -19,7 +19,43 @@ $("loginForm").addEventListener("submit",async e=>{e.preventDefault();const f=Ob
 $("googleBtn").addEventListener("click",async()=>{$("authStatus").textContent="در حال انتقال به گوگل...";const {error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:"https://aaq1wert.github.io/bazar-peyvand-iran/buyer.html"}});if(error)$("authStatus").textContent="ورود با گوگل انجام نشد: "+error.message});
 $("logout").addEventListener("click",async()=>{await sb.auth.signOut();$("app").classList.add("hidden");$("authCard").classList.remove("hidden")});
 async function start(){const {data:{user}}=await sb.auth.getUser();if(!user)return;$("authCard").classList.add("hidden");$("app").classList.remove("hidden");await load(user.id)}
-$("requestForm").addEventListener("submit",async e=>{e.preventDefault();const {data:{user},error:authError}=await sb.auth.getUser();if(authError||!user){$("formStatus").textContent="نشست ورود معتبر نیست؛ دوباره وارد شو.";return}const f=Object.fromEntries(new FormData(e.currentTarget));$("formStatus").textContent="در حال ثبت درخواست...";const {data:request,error}=await sb.from("supply_requests").insert({buyer_id:user.id,item_name:f.item,category:f.category,quantity:f.quantity||null,city:f.city,details:f.details||null}).select("id").single();if(error){$("formStatus").textContent="ثبت درخواست ناموفق بود: "+error.message;return}const {count,error:matchError}=await sb.from("request_recipients").select("id",{count:"exact",head:true}).eq("request_id",request.id);e.currentTarget.reset();$("formStatus").textContent=matchError?"درخواست ثبت شد؛ اما بررسی ارجاع انجام نشد. صفحه را تازه‌سازی کن و وضعیت را بررسی کن.":count?"درخواست ثبت شد و به "+count+" تأمین‌کننده مرتبط ارجاع شد.":"درخواست ثبت شد؛ فعلاً تأمین‌کننده واجد شرایطی پیدا نشد و درخواست در صف انتظار است.";await load(user.id)});
+$("requestForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const form=e.currentTarget;
+ const button=form.querySelector('button[type="submit"]');
+ const status=$("formStatus");
+ if(button){button.disabled=true;button.textContent="در حال ثبت..."}
+ status.textContent="در حال بررسی ورود و ثبت درخواست...";
+ status.style.background="#fff3cd";
+ try{
+  const {data:{user},error:authError}=await sb.auth.getUser();
+  if(authError)throw new Error("خطای بررسی حساب: "+authError.message);
+  if(!user){status.textContent="نشست ورود معتبر نیست؛ یک‌بار خارج شو و دوباره وارد شو.";return}
+  const f=Object.fromEntries(new FormData(form));
+  if(!f.item?.trim()||!f.category||!f.city?.trim())throw new Error("نام کالا، دسته‌بندی و شهر را کامل وارد کن.");
+  const {data:request,error}=await sb.from("supply_requests").insert({
+   buyer_id:user.id,item_name:f.item.trim(),category:f.category,
+   quantity:f.quantity?.trim()||null,city:f.city.trim(),details:f.details?.trim()||null
+  }).select("id").single();
+  if(error)throw new Error("خطای پایگاه داده هنگام ثبت درخواست: "+error.message);
+  if(!request?.id)throw new Error("درخواست شناسه دریافت نکرد؛ وضعیت ذخیره‌سازی را بررسی کن.");
+  status.textContent="درخواست ذخیره شد؛ در حال بررسی تأمین‌کنندگان مرتبط...";
+  const {count,error:matchError}=await sb.from("request_recipients").select("id",{count:"exact",head:true}).eq("request_id",request.id);
+  form.reset();
+  status.style.background="#e8f5e9";
+  status.textContent=matchError
+   ?"درخواست ثبت شد. بررسی ارجاع انجام نشد: "+matchError.message
+   :count
+    ?"درخواست با موفقیت ثبت و به "+count+" تأمین‌کننده ارجاع شد."
+    :"درخواست با موفقیت ثبت شد؛ فعلاً تأمین‌کننده واجد شرایطی پیدا نشد و درخواست در صف انتظار قرار گرفت.";
+  await load(user.id);
+ }catch(err){
+  status.style.background="#ffebee";
+  status.textContent="ثبت انجام نشد: "+(err?.message||String(err))+" — اتصال اینترنت و ورود حساب را بررسی کن.";
+ }finally{
+  if(button){button.disabled=false;button.textContent="ثبت درخواست تأمین"}
+ }
+});
 async function load(uid){
  $("status").textContent="در حال دریافت درخواست‌ها...";
  const {data:requests,error}=await sb.from("supply_requests").select("id,item_name,category,quantity,city,details,status,created_at").eq("buyer_id",uid).order("created_at",{ascending:false});
