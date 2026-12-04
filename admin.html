@@ -72,6 +72,7 @@ $("copySql").addEventListener("click",async()=>{try{await navigator.clipboard.wr
 $("logout").addEventListener("click",async()=>{await sb.auth.signOut();show("loginCard");msg("loginStatus","از حساب خارج شدی.")});
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{activeTab=b.dataset.tab;if(activeTab==="commission")history.replaceState(null,"","#commission");else history.replaceState(null,"","#"+activeTab);document.querySelectorAll("[data-tab]").forEach(x=>{x.className="btn "+(x===b?"active":"light")});loadTab(activeTab)}));
 async function loadTab(tab){
+ document.querySelectorAll("[data-tab]").forEach(b=>b.className="btn "+(b.dataset.tab===tab?"active":"light"));
  msg("panelStatus",tab==="commission"?"کمیسیون در همین پنل مدیر و با همان نشست ورود بارگذاری می‌شود؛ ورود مجدد لازم نیست.":"در حال دریافت اطلاعات...");$("panelContent").innerHTML="";
  if(tab==="overview"){
   await loadOverview();
