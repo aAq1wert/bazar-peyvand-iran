@@ -246,9 +246,85 @@ $$;
 -- محدودسازی اجرای RPCها: تطبیق سراسری فقط هنگام اجرای مدیر پایگاه داده انجام شود.
 revoke all on function public.rematch_open_requests() from public, anon, authenticated;
 
--- ثبت کالا فقط برای کاربران واردشده مجاز است؛ شناسه مالک از auth.uid() گرفته می‌شود.
-revoke all on function public.register_supplier_product(text,text,text,text,numeric,text,text) from public, anon;
-grant execute on function public.register_supplier_product(text,text,text,text,numeric,text,text) to authenticated;
+-- ساختار دقیق‌تر اطلاعات کالای فروشنده
+alter table public.products alter column minimum_order type text using minimum_order::text;
+alter table public.products add column if not exists sales_type text not null default 'عمده';
+
+-- نسخه قبلی RPC حذف می‌شود تا فرم جدید نوع فروش و حداقل سفارش را جداگانه ذخیره کند.
+drop function if exists public.register_supplier_product(text,text,text,text,numeric,text,text);
+
+create or replace function public.register_supplier_product(
+  p_seller text,
+  p_phone text,
+  p_item text,
+  p_category text,
+  p_price numeric,
+  p_unit text,
+  p_minimum_order text,
+  p_sales_type text,
+  p_city text
+)
+returns table(supplier_id uuid, product_id uuid)
+language plpgsql
+security definer
+set search_path = public
+as $
+declare
+  v_user_id uuid := auth.uid();
+  v_supplier_id uuid;
+  v_product_id uuid;
+  v_city text := coalesce(nullif(trim(p_city), ''), 'یزد');
+begin
+  if v_user_id is null then
+    raise exception 'ابتدا وارد حساب کاربری شوید';
+  end if;
+  if nullif(trim(p_seller), '') is null
+     or nullif(trim(p_item), '') is null
+     or nullif(trim(p_category), '') is null then
+    raise exception 'نام فروشنده، کالا و دسته‌بندی الزامی است';
+  end if;
+  if p_price is not null and p_price < 0 then
+    raise exception 'قیمت نمی‌تواند منفی باشد';
+  end if;
+
+  select s.id into v_supplier_id
+  from public.suppliers s
+  where s.owner_id = v_user_id
+  limit 1;
+
+  if v_supplier_id is null then
+    insert into public.suppliers(owner_id, business_name, categories, service_cities, description)
+    values (v_user_id, trim(p_seller), array[trim(p_category)], array[v_city], 'تماس: ' || coalesce(trim(p_phone), ''))
+    returning id into v_supplier_id;
+  else
+    update public.suppliers s
+    set business_name = trim(p_seller),
+        categories = array(
+          select distinct t.value
+          from unnest(coalesce(s.categories, array[]::text[]) || array[trim(p_category)]) as t(value)
+        ),
+        service_cities = array(
+          select distinct t.value
+          from unnest(coalesce(s.service_cities, array[]::text[]) || array[v_city]) as t(value)
+        ),
+        description = 'تماس: ' || coalesce(trim(p_phone), '')
+    where s.id = v_supplier_id;
+  end if;
+
+  insert into public.products(supplier_id, name, category, unit, price, minimum_order, sales_type, city)
+  values (
+    v_supplier_id, trim(p_item), trim(p_category), nullif(trim(p_unit), ''),
+    p_price, nullif(trim(p_minimum_order), ''),
+    coalesce(nullif(trim(p_sales_type), ''), 'عمده'), v_city
+  )
+  returning id into v_product_id;
+
+  return query select v_supplier_id, v_product_id;
+end;
+$;
+
+revoke all on function public.register_supplier_product(text,text,text,text,numeric,text,text,text,text) from public, anon;
+grant execute on function public.register_supplier_product(text,text,text,text,numeric,text,text,text,text) to authenticated;
 
 -- این فراخوانی در SQL Editor با نقش مالک اجرا می‌شود.
 select public.rematch_open_requests() as new_supplier_assignments;
