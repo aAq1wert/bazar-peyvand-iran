@@ -243,6 +243,12 @@ begin
 end;
 $$;
 
+-- محدودسازی اجرای RPCها: تطبیق سراسری فقط هنگام اجرای مدیر پایگاه داده انجام شود.
+revoke all on function public.rematch_open_requests() from public, anon, authenticated;
+
+-- ثبت کالا فقط برای کاربران واردشده مجاز است؛ شناسه مالک از auth.uid() گرفته می‌شود.
+revoke all on function public.register_supplier_product(text,text,text,text,numeric,text,text) from public, anon;
 grant execute on function public.register_supplier_product(text,text,text,text,numeric,text,text) to authenticated;
 
+-- این فراخوانی در SQL Editor با نقش مالک اجرا می‌شود.
 select public.rematch_open_requests() as new_supplier_assignments;
