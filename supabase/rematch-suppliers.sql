@@ -268,7 +268,7 @@ returns table(supplier_id uuid, product_id uuid)
 language plpgsql
 security definer
 set search_path = public
-as $
+as $$
 declare
   v_user_id uuid := auth.uid();
   v_supplier_id uuid;
@@ -321,7 +321,7 @@ begin
 
   return query select v_supplier_id, v_product_id;
 end;
-$;
+$$;
 
 revoke all on function public.register_supplier_product(text,text,text,text,numeric,text,text,text,text) from public, anon;
 grant execute on function public.register_supplier_product(text,text,text,text,numeric,text,text,text,text) to authenticated;
