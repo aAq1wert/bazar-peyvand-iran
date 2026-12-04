@@ -85,10 +85,10 @@ async function loadTab(tab){
   document.querySelectorAll("[data-approve]").forEach(b=>b.onclick=()=>supplierUpdate(b.dataset.approve,true));
   document.querySelectorAll("[data-disable]").forEach(b=>b.onclick=()=>supplierUpdate(b.dataset.disable,false));
  }else if(tab==="products"){
-  const {data,error}=await sb.from("products").select("id,name,category,unit,price,city,available,supplier_id, suppliers(business_name)").order("created_at",{ascending:false});
+  const {data,error}=await sb.from("products").select("id,name,category,unit,price,minimum_order,sales_type,city,available,supplier_id, suppliers(business_name)").order("created_at",{ascending:false});
   if(error){msg("panelStatus","خطا: "+error.message);return}
   msg("panelStatus",(data||[]).length+" کالا ثبت‌شده");
-  $("panelContent").innerHTML=data?.length?'<table><thead><tr><th>کالا</th><th>دسته</th><th>تأمین‌کننده</th><th>شهر</th><th>وضعیت</th></tr></thead><tbody>'+data.map(p=>'<tr><td>'+esc(p.name)+'</td><td>'+esc(p.category)+'</td><td>'+esc(p.suppliers?.business_name||"—")+'</td><td>'+esc(p.city||"—")+'</td><td>'+ (p.available?"فعال":"غیرفعال")+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">کالایی ثبت نشده است.</div>';
+  $("panelContent").innerHTML=data?.length?'<table><thead><tr><th>کالا</th><th>دسته</th><th>تأمین‌کننده</th><th>نوع فروش</th><th>حداقل سفارش</th><th>شهر</th><th>وضعیت</th></tr></thead><tbody>'+data.map(p=>'<tr><td>'+esc(p.name)+'</td><td>'+esc(p.category)+'</td><td>'+esc(p.suppliers?.business_name||"—")+'</td><td>'+esc(p.sales_type||"عمده")+'</td><td>'+esc(p.minimum_order||"—")+'</td><td>'+esc(p.city||"—")+'</td><td>'+ (p.available?"فعال":"غیرفعال")+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">کالایی ثبت نشده است.</div>';
  }else if(tab==="requests"){
   const {data,error}=await sb.from("supply_requests").select("id,item_name,category,quantity,city,status,created_at").order("created_at",{ascending:false});
   if(error){msg("panelStatus","خطا: "+error.message);return}
