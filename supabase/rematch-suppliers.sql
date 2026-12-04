@@ -16,8 +16,7 @@ begin
   where s.active = true
     and s.verified = true
     and exists (
-      select 1
-      from unnest(s.categories) c
+      select 1 from unnest(s.categories) c
       where lower(replace(replace(trim(c), 'ي', 'ی'), 'ك', 'ک')) =
             lower(replace(replace(trim(new.category), 'ي', 'ی'), 'ك', 'ک'))
     )
@@ -183,7 +182,6 @@ begin
 end;
 $$;
 
-
 create or replace function public.register_supplier_product(
   p_seller text,
   p_phone text,
@@ -197,7 +195,7 @@ returns table(supplier_id uuid, product_id uuid)
 language plpgsql
 security definer
 set search_path = public
-as $
+as $$
 declare
   v_user_id uuid := auth.uid();
   v_supplier_id uuid;
@@ -243,7 +241,7 @@ begin
 
   return query select v_supplier_id, v_product_id;
 end;
-$;
+$$;
 
 grant execute on function public.register_supplier_product(text,text,text,text,numeric,text,text) to authenticated;
 
